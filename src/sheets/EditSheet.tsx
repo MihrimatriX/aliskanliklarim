@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { Linking, View } from 'react-native';
+import { Linking, View, type LayoutChangeEvent, type ScrollViewInstance } from 'react-native';
 import { draftError, draftOf, emptyDraft, type Draft } from '../core/actions';
 import { stepOf } from '../core/calc';
 import { DAYS_LONG, DAYS_SHORT } from '../core/date';
@@ -55,6 +55,8 @@ export function EditSheet({ h, today }: { h: Habit | undefined; today: Day }) {
   const [q, setQ] = useState(start);
   const [goalField, setGoalField] = useState(String(start.n || 8));
   const [blocked, setBlocked] = useState(false);
+  const scroll = useRef<ScrollViewInstance>(null);
+  const reveal = useRef(false);
   const name = useRef<InputRef>(null);
   const goal = useRef<InputRef>(null);
   const put = (patch: Partial<Draft>) => setQ((old) => ({ ...old, ...patch }));
@@ -77,12 +79,21 @@ export function EditSheet({ h, today }: { h: Habit | undefined; today: Day }) {
   const remind = async () => {
     if (q.rem !== undefined) return put({ rem: undefined });
     const answer = await allowReminders();
+    reveal.current = answer === 'blocked' ? !blocked : answer === 'ok';
     setBlocked(answer === 'blocked');
     if (answer === 'ok') put({ rem: USUAL[q.part] });
   };
 
+  /* Saat satırı altta, düğmenin arkasında açılıyor; görünecek kadar kaydır. */
+  const reminderLayout = (e: LayoutChangeEvent) => {
+    if (!reveal.current) return;
+    reveal.current = false;
+    const y = Math.max(0, e.nativeEvent.layout.y - 160);
+    setTimeout(() => scroll.current?.scrollTo({ y, animated: true }), 50);
+  };
+
   return (
-    <Panel title={h ? 'Alışkanlığı düzenle' : 'Yeni alışkanlık'} dirty={q !== start} footer={<Button title="Kaydet" onPress={save} id="kaydet" />}>
+    <Panel scroll={scroll} title={h ? 'Alışkanlığı düzenle' : 'Yeni alışkanlık'} dirty={q !== start} footer={<Button title="Kaydet" onPress={save} id="kaydet" />}>
       <Group title="Ne yapacaksın?">
         <Input ref={name} testID="ad" value={q.name} onChangeText={(x) => put({ name: x })} maxLength={40} placeholder="Kitap okumak" accessibilityLabel="Ne yapacaksın?" autoFocus={!h} returnKeyType="done" />
       </Group>
@@ -115,7 +126,7 @@ export function EditSheet({ h, today }: { h: Habit | undefined; today: Day }) {
           </>
         )}
       </Group>
-      <Group title="Hatırlatma">
+      <View onLayout={reminderLayout}><Group title="Hatırlatma">
         <Card><RowButton first title="Bildirimle hatırlat" on={q.rem !== undefined} onPress={remind} id="hatirlat" /></Card>
         {q.rem !== undefined && (
           <>
@@ -129,7 +140,7 @@ export function EditSheet({ h, today }: { h: Habit | undefined; today: Day }) {
             <Tap id="izin" onPress={() => void Linking.openSettings()} style={{ alignSelf: 'flex-start' }}><Txt w={600} c={t.acc}>Ayarları aç</Txt></Tap>
           </View>
         )}
-      </Group>
+      </Group></View>
       <Group title="Simge"><IconPicker q={q} onPick={(icon) => put({ icon })} /></Group>
     </Panel>
   );

@@ -89,7 +89,7 @@ export function HabitSheet({ calc, h, day }: { calc: Calc; h: Habit; day: Day })
             : <Segments id="durum" options={STATES} value={Math.max(0, calc.value(h, day))} onChange={(v) => mark(h, day, v as 0 | 1 | 2)} />}
         </Group>
       </View>
-      <GridCard data={history.grid} />
+      {history.grid.some((w) => w.cells.some((x) => x > 0)) && <GridCard data={history.grid} />}
       {history.months && <MonthsCard data={history.months} />}
       <FactsCard rows={history.facts} />
       <View style={{ gap: 6 }}>

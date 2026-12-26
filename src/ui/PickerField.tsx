@@ -39,7 +39,7 @@ export function PickerField(p: PickerProps) {
     <Tap
       label={`${p.label}: ${text}`}
       hint="Değiştirmek için dokun"
-      onPress={() => DateTimePickerAndroid.open({ ...common, is24Hour: true, onValueChange: (_, d) => picked(d) })}
+      onPress={() => DateTimePickerAndroid.open({ ...common, is24Hour: true, positiveButton: { label: 'Tamam', textColor: t.acc }, negativeButton: { label: 'Vazgeç', textColor: t.mut }, onValueChange: (_, d) => picked(d) })}
       style={{ minHeight: 52, borderRadius: 14, borderWidth: 1.5, borderColor: t.field, backgroundColor: t.card, paddingHorizontal: 14 }}
     >
       <Txt>{text}</Txt>

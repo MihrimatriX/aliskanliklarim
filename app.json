@@ -17,6 +17,10 @@
       "allowBackup": true,
       "softwareKeyboardLayoutMode": "resize",
       "predictiveBackGestureEnabled": false,
+      "permissions": [
+        "android.permission.SCHEDULE_EXACT_ALARM",
+        "android.permission.USE_EXACT_ALARM"
+      ],
       "blockedPermissions": [
         "android.permission.SYSTEM_ALERT_WINDOW",
         "android.permission.READ_EXTERNAL_STORAGE",
@@ -35,7 +39,61 @@
     "plugins": [
       "expo-sqlite",
       "expo-font",
-      "@react-native-community/datetimepicker",
+      [
+        "@react-native-community/datetimepicker",
+        {
+          "android": {
+            "timePicker": {
+              "background": {
+                "light": "#ffffff",
+                "dark": "#181d1b"
+              },
+              "headerBackground": {
+                "light": "#1f2a27",
+                "dark": "#2c3431"
+              },
+              "numbersBackgroundColor": {
+                "light": "#f1f5f3",
+                "dark": "#232b28"
+              },
+              "numbersTextColor": {
+                "light": "#1f2a27",
+                "dark": "#e6ebe9"
+              },
+              "numbersInnerTextColor": {
+                "light": "#5b6864",
+                "dark": "#a0ada8"
+              },
+              "numbersSelectorColor": {
+                "light": "#a9b6b1",
+                "dark": "#5c6b65"
+              }
+            },
+            "datePicker": {
+              "colorAccent": {
+                "light": "#1f2a27",
+                "dark": "#5c6b65"
+              },
+              "colorControlActivated": {
+                "light": "#1f2a27",
+                "dark": "#5c6b65"
+              },
+              "windowBackground": {
+                "light": "#ffffff",
+                "dark": "#181d1b"
+              },
+              "textColorPrimary": {
+                "light": "#1f2a27",
+                "dark": "#e6ebe9"
+              },
+              "textColorSecondary": {
+                "light": "#5b6864",
+                "dark": "#a0ada8"
+              }
+            }
+          }
+        }
+      ],
       [
         "expo-splash-screen",
         {

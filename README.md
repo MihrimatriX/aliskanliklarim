@@ -63,13 +63,13 @@ npx expo start --web   # tarayıcıda bak
 - Kayıt biçimi prototip sayfasıyla aynıdır. Ayarlar'daki yedek, metin olarak kopyalanır ve geri yüklenir.
 - Uygulama hiçbir yere veri göndermez. Telefonda Google yedeklemesi açıksa Android, uygulamanın kaydını da senin Google hesabına yedekler. İstemezsen `app.json` içinde `allowBackup` değerini `false` yap.
 - Gün, gece yarısında değil ayarlardaki saatte biter.
-- Hatırlatmalar önümüzdeki 30 gün için kurulur ve uygulama ya da widget her çalıştığında yenilenir. Özel "tam saat" izni istenmez, bu yüzden bildirim birkaç dakika gecikebilir.
+- Hatırlatmalar önümüzdeki 30 gün için kurulur ve uygulama ya da widget her çalıştığında yenilenir. Bildirim tam saatinde gelsin diye `USE_EXACT_ALARM` izni kullanılır. Play Store bu izni yalnız alarm ve takvim uygulamalarına veriyor; mağazaya çıkarken `app.json` içinden kaldırılması ve izni kullanıcıdan istemek gerekir.
 - Bazı telefonlar pil tasarrufu için arka plandaki uygulamaları durdurur. Hatırlatma gelmezse uygulamayı pil ayarlarından kısıtlamasız yap.
 - Widget her değişiklikte ve yarım saatte bir yenilenir.
 - `app.json` içindeki `app.aliskanliklarim` paket adı mağazaya çıkınca bir daha değiştirilemez.
 
 ## Neler denendi, neler denenmedi
 
-Denendi: hesaplar prototiple karşılaştırıldı, 19 test geçti, bütün ekranlar tarayıcıda 320, 360, 390 ve 820 piksel genişlikte açıldı. Android kodu, telefonun parçaları taklit edilerek baştan sona çalıştırıldı.
+Denendi: hesaplar prototiple karşılaştırıldı, 19 test geçti, bütün ekranlar tarayıcıda 320, 360, 390 ve 820 piksel genişlikte açıldı. APK, Android 15 yüklü sanal bir telefonda çalıştırıldı: işaretleme, kapatıp açınca kaydın durması, hatırlatmanın saatinde gelmesi, widget'ın ana ekrana eklenip oradan işaretlenmesi, analiz ve koyu görünüm.
 
-Denenmedi: gerçek telefon. Özellikle bildirimlerin zamanında gelmesine, widget'ın görünüşüne ve düğmelerine bak.
+Denenmedi: gerçek telefon. Özellikle pil tasarrufu açıkken bildirimlerin gelmesine ve widget'ın kendi ana ekranındaki görünüşüne bak.

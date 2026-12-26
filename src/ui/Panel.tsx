@@ -1,5 +1,5 @@
-import { useEffect, useRef, type ReactNode } from 'react';
-import { Animated, BackHandler, Easing, Keyboard, KeyboardAvoidingView, Pressable, ScrollView, StyleSheet, useWindowDimensions, View } from 'react-native';
+import { useEffect, useRef, type ReactNode, type Ref } from 'react';
+import { Animated, BackHandler, Easing, Keyboard, KeyboardAvoidingView, Pressable, ScrollView, StyleSheet, useWindowDimensions, View, type ScrollViewInstance } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { openSheet, type Sheet } from '../store';
 import { IconButton, Txt } from './base';
@@ -15,10 +15,12 @@ type Props = {
   back?: Sheet;
   /** Yazılmış ama kaydedilmemiş bir şey varsa boşluğa dokunmak pencereyi kapatmaz. */
   dirty?: boolean;
+  /** Pencerenin içini kaydırmak için. */
+  scroll?: Ref<ScrollViewInstance>;
 };
 
 /** Alttan açılan pencere. Ekran okuyucu için arkadaki ekranı `App` gizler. */
-export function Panel({ title, sub, children, footer, back, dirty }: Props) {
+export function Panel({ title, sub, children, footer, back, dirty, scroll }: Props) {
   const t = useTheme();
   const inset = useSafeAreaInsets();
   const { height } = useWindowDimensions();
@@ -60,6 +62,7 @@ export function Panel({ title, sub, children, footer, back, dirty }: Props) {
           }}
         >
           <ScrollView
+            ref={scroll}
             style={{ flexGrow: 0, flexShrink: 1 }}
             contentContainerStyle={{ padding: 16, paddingTop: 20, paddingBottom: footer ? 16 : 16 + inset.bottom, gap: 18 }}
             keyboardShouldPersistTaps="handled"

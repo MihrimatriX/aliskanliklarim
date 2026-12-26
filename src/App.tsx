@@ -66,6 +66,7 @@ function Tabs({ view }: { view: State['view'] }) {
 
 function Shell() {
   const t = useTheme();
+  const inset = useSafeAreaInsets();
   const view = useStore((s) => s.view);
   const sel = useStore((s) => s.sel);
   const empty = useStore((s) => !s.data.plan.habits.length && !s.demo);
@@ -96,7 +97,7 @@ function Shell() {
 
   return (
     <View style={{ flex: 1, backgroundColor: t.bg }}>
-      <StatusBar style={t.dark ? 'light' : 'dark'} />
+      <StatusBar style={t.dark || covered ? 'light' : 'dark'} />
       <View style={{ flex: 1 }} importantForAccessibility={covered ? 'no-hide-descendants' : 'auto'} accessibilityElementsHidden={covered}>
         {empty ? <Welcome /> : (
           <>
@@ -106,6 +107,8 @@ function Shell() {
             <Tabs view={view} />
           </>
         )}
+        {/* Kaydırılan yazılar saatin altına girmesin. */}
+        <View pointerEvents="none" style={{ position: 'absolute', top: 0, left: 0, right: 0, height: inset.top, backgroundColor: t.bg }} />
       </View>
       <Sheets />
       <Toast />
