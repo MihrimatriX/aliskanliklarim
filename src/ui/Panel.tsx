@@ -1,0 +1,82 @@
+import { useEffect, useRef, type ReactNode } from 'react';
+import { Animated, BackHandler, Easing, Keyboard, KeyboardAvoidingView, Pressable, ScrollView, StyleSheet, useWindowDimensions, View } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { openSheet, type Sheet } from '../store';
+import { IconButton, Txt } from './base';
+import { useTheme } from './theme';
+
+type Props = {
+  title: string;
+  sub?: string;
+  children: ReactNode;
+  /** Kaydırınca da görünen alt bölüm. */
+  footer?: ReactNode;
+  /** Geri tuşunun ve oklu düğmenin gideceği pencere; yoksa kapanır. */
+  back?: Sheet;
+  /** Yazılmış ama kaydedilmemiş bir şey varsa boşluğa dokunmak pencereyi kapatmaz. */
+  dirty?: boolean;
+};
+
+/** Alttan açılan pencere. Ekran okuyucu için arkadaki ekranı `App` gizler. */
+export function Panel({ title, sub, children, footer, back, dirty }: Props) {
+  const t = useTheme();
+  const inset = useSafeAreaInsets();
+  const { height } = useWindowDimensions();
+  const move = useRef(new Animated.Value(back ? 1 : 0)).current;
+  const leave = () => openSheet(back ?? null);
+  const close = () => {
+    Keyboard.dismiss();
+    openSheet(null);
+  };
+
+  useEffect(() => {
+    Animated.timing(move, { toValue: 1, duration: 200, easing: Easing.out(Easing.cubic), useNativeDriver: true }).start();
+  }, [move]);
+  useEffect(() => {
+    const sub = BackHandler.addEventListener('hardwareBackPress', () => {
+      leave();
+      return true;
+    });
+    return () => sub.remove();
+  });
+
+  return (
+    <View style={StyleSheet.absoluteFill} accessibilityViewIsModal>
+      <Animated.View style={[StyleSheet.absoluteFill, { backgroundColor: '#0b1210', opacity: move.interpolate({ inputRange: [0, 1], outputRange: [0, 0.62] }) }]} />
+      <KeyboardAvoidingView behavior="padding" style={{ flex: 1, justifyContent: 'flex-end' }}>
+        <Pressable
+          style={StyleSheet.absoluteFill}
+          onPress={() => (dirty ? Keyboard.dismiss() : close())}
+          accessible={false}
+          importantForAccessibility="no"
+          testID="arka"
+        />
+        <Animated.View
+          style={{
+            width: '100%', maxWidth: 600, alignSelf: 'center', flexShrink: 1, maxHeight: height - inset.top - 24,
+            backgroundColor: t.bg, borderTopLeftRadius: 22, borderTopRightRadius: 22, overflow: 'hidden',
+            borderWidth: t.dark ? 1 : 0, borderBottomWidth: 0, borderColor: t.line,
+            transform: [{ translateY: move.interpolate({ inputRange: [0, 1], outputRange: [Math.min(420, height * 0.6), 0] }) }],
+          }}
+        >
+          <ScrollView
+            style={{ flexGrow: 0, flexShrink: 1 }}
+            contentContainerStyle={{ padding: 16, paddingTop: 20, paddingBottom: footer ? 16 : 16 + inset.bottom, gap: 18 }}
+            keyboardShouldPersistTaps="handled"
+          >
+            <View style={{ flexDirection: 'row', alignItems: 'flex-start', gap: 12 }}>
+              {back && <IconButton name="l" label="Geri" fill onPress={leave} id="geri" />}
+              <View style={{ flex: 1, paddingTop: back ? 6 : 0 }}>
+                <Txt accessibilityRole="header" size={23} w={600} line={29}>{title}</Txt>
+                {!!sub && <Txt mut>{sub}</Txt>}
+              </View>
+              <IconButton name="x" label="Kapat" fill onPress={close} id="kapat" />
+            </View>
+            {children}
+          </ScrollView>
+          {footer && <View style={{ paddingHorizontal: 16, paddingTop: 8, paddingBottom: 16 + inset.bottom, backgroundColor: t.bg }}>{footer}</View>}
+        </Animated.View>
+      </KeyboardAvoidingView>
+    </View>
+  );
+}
