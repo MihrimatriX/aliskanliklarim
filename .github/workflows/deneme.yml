@@ -1,0 +1,73 @@
+name: Sanal telefon
+on:
+  push:
+    branches: [deneme]
+concurrency: { group: deneme, cancel-in-progress: true }
+permissions: { contents: write }
+env: { CI: 1, EXPO_NO_TELEMETRY: 1 }
+jobs:
+  derle:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { ad: x86, abi: x86_64, ek: '' }
+          - { ad: arm, abi: 'arm64-v8a,armeabi-v7a', ek: '-Pexpo.useLegacyPackaging=true' }
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v5
+      - id: apk
+        uses: actions/cache@v4
+        with:
+          path: ${{ matrix.ad }}.apk
+          key: ${{ matrix.ad }}-${{ hashFiles('package-lock.json', 'app.json', 'index.ts', 'src/**', 'assets/**', 'modules/**', 'patches/**') }}
+      - if: steps.apk.outputs.cache-hit != 'true'
+        uses: actions/setup-node@v5
+        with: { node-version: 24, cache: npm }
+      - if: steps.apk.outputs.cache-hit != 'true'
+        uses: actions/setup-java@v5
+        with: { distribution: temurin, java-version: 17 }
+      - if: steps.apk.outputs.cache-hit != 'true'
+        run: |
+          npm ci
+          npx expo prebuild --platform android --no-install
+          (cd android && ./gradlew :app:assembleRelease --no-daemon -PreactNativeArchitectures=${{ matrix.abi }} ${{ matrix.ek }})
+          cp android/app/build/outputs/apk/release/*.apk ${{ matrix.ad }}.apk
+      - uses: actions/upload-artifact@v5
+        with: { name: '${{ matrix.ad }}', path: '${{ matrix.ad }}.apk', retention-days: 3 }
+  dene:
+    needs: derle
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { ad: a35, apk: arm, api: 35, sen: 'eski,ustune,izinler,bilgiler,aliskanlik,not,mola tarihi,w-galeri,w-dokun,w-baglanti,w-ayarli,analiz ve koyu,geri tusu,yeniden baslat,bildirim,ertesi gun,dosya' }
+          - { ad: a24, apk: x86, api: 24, sen: 'kur,izinler,isaretle,bilgiler,aliskanlik,not,w-ayarli,w-baslatici,w-galeri,w-dokun,hatirlatma,analiz ve koyu,geri tusu,yeniden baslat,bildirim,ertesi gun,dosya' }
+          - { ad: a26, apk: x86, api: 26, sen: 'kur,izinler,isaretle,w-galeri,w-dokun,w-baglanti,hatirlatma,mola tarihi,yeniden baslat,bildirim,dosya' }
+          - { ad: a29, apk: x86, api: 29, sen: 'kur,isaretle,aliskanlik,w-galeri,w-dokun,w-ayarli,hatirlatma,analiz ve koyu,yeniden baslat,bildirim,dosya' }
+          - { ad: a31, apk: x86, api: 31, sen: 'kur,izinler,isaretle,bilgiler,w-galeri,w-dokun,w-baglanti,hatirlatma,yeniden baslat,bildirim,pil tasarrufu,dosya' }
+          - { ad: a33, apk: x86, api: 33, sen: 'kur,isaretle,hatirlatma,cok kayit,w-galeri,w-dokun,pil tasarrufu' }
+          - { ad: a34, apk: arm, api: 34, sen: 'kucuk ekran,kur,isaretle,bilgiler,aliskanlik,w-galeri,buyuk yazi' }
+          - { ad: vitrin, apk: arm, api: 35, sen: 'kur,vitrin' }
+          - { ad: a36, apk: x86, api: 36, sen: 'kur,izinler,isaretle,aliskanlik,w-galeri,w-dokun,w-baglanti,w-ayarli,hatirlatma,analiz ve koyu,yeniden baslat,bildirim,dosya,tablet' }
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/cache/restore@v4
+        with:
+          path: ${{ matrix.apk }}.apk
+          key: ${{ matrix.apk }}-${{ hashFiles('package-lock.json', 'app.json', 'index.ts', 'src/**', 'assets/**', 'modules/**', 'patches/**') }}
+          fail-on-cache-miss: true
+      - if: matrix.ad == 'a35'
+        run: |
+          mkdir -p apk; cp arm.apk apk/aliskanliklarim.apk; B=$(ls -d $ANDROID_HOME/build-tools/* | tail -1)
+          { sha256sum arm.apk; $B/aapt2 dump badging arm.apk; $B/aapt2 dump xmltree --file AndroidManifest.xml arm.apk; $B/apksigner verify --print-certs -v arm.apk; $B/zipalign -c -P 16 -v 4 arm.apk | tail -1; } > apk/bilgi.txt
+          bash deneme/yolla.sh apk sonuc-apk
+        env: { TOKEN: '${{ github.token }}' }
+      - run: bash deneme/telefon.sh ${{ matrix.apk }}.apk
+        env: { SEN: '${{ matrix.sen }}', SURUM: '${{ matrix.api }}' }
+      - if: always()
+        run: rm -f cikti/logcat-tam.txt; bash deneme/yolla.sh cikti sonuc-${{ matrix.ad }}
+        env: { TOKEN: '${{ github.token }}' }
