@@ -1,11 +1,9 @@
 import type { ReactElement } from 'react';
-import { FlexWidget, ListWidget, SvgWidget, TextWidget } from 'react-native-android-widget';
+import { FlexWidget, SvgWidget, TextWidget } from 'react-native-android-widget';
 import { iconXml } from '../core/icons';
 import type { WidgetDay, WidgetRow } from '../core/widget';
 import type { Theme } from '../ui/palette';
-
-const REGULAR = 'Figtree_400Regular';
-const STRONG = 'Figtree_600SemiBold';
+import { REGULAR, Rows, STRONG, type Size } from './parts';
 
 function Pill({ row, t }: { row: WidgetRow; t: Theme }) {
   const full = row.state === 2;
@@ -26,7 +24,7 @@ function Pill({ row, t }: { row: WidgetRow; t: Theme }) {
 }
 
 /** Ana ekrandaki "Bugün" listesi. Yazıya dokununca uygulama açılır, düğme oradan işaretler. */
-export function TodayWidget({ day, t }: { day: WidgetDay; t: Theme }): ReactElement {
+export function TodayWidget({ day, t, size }: { day: WidgetDay; t: Theme; size: Size }): ReactElement {
   return (
     <FlexWidget style={{ width: 'match_parent', height: 'match_parent', flexDirection: 'column', backgroundColor: t.card, borderRadius: 22, paddingTop: 12, paddingBottom: 6 }}>
       <FlexWidget clickAction="OPEN_APP" style={{ width: 'match_parent', flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', paddingHorizontal: 16, paddingBottom: 6 }}>
@@ -34,7 +32,7 @@ export function TodayWidget({ day, t }: { day: WidgetDay; t: Theme }): ReactElem
         <TextWidget text={day.status} style={{ fontSize: 14, fontFamily: REGULAR, color: t.mut }} />
       </FlexWidget>
       {day.rows.length ? (
-        <ListWidget style={{ width: 'match_parent', height: 'match_parent' }}>
+        <Rows row={50} head={48} height={size.height}>
           {day.rows.map((row) => (
             <FlexWidget key={row.id} style={{ width: 'match_parent', flexDirection: 'row', alignItems: 'center', paddingLeft: 16, paddingRight: 10, paddingVertical: 1 }}>
               <FlexWidget clickAction="OPEN_APP" style={{ flex: 1, height: 48, flexDirection: 'row', alignItems: 'center' }}>
@@ -44,7 +42,7 @@ export function TodayWidget({ day, t }: { day: WidgetDay; t: Theme }): ReactElem
               <Pill row={row} t={t} />
             </FlexWidget>
           ))}
-        </ListWidget>
+        </Rows>
       ) : (
         <FlexWidget clickAction="OPEN_APP" style={{ width: 'match_parent', flex: 1, justifyContent: 'center', paddingHorizontal: 16 }}>
           <TextWidget text={day.empty} style={{ fontSize: 15, fontFamily: REGULAR, color: t.mut }} />

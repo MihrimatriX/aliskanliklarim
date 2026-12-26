@@ -1,28 +1,26 @@
 import { useEffect, useRef, useState } from 'react';
 import { Linking, View, type LayoutChangeEvent, type ScrollViewInstance } from 'react-native';
 import { draftError, draftOf, emptyDraft, type Draft } from '../core/actions';
-import { stepOf } from '../core/calc';
+import { PART_ORDER, stepOf } from '../core/calc';
 import { DAYS_LONG, DAYS_SHORT } from '../core/date';
-import { iconOf, PICKABLE } from '../core/presets';
-import { PART_NAME } from '../core/text';
-import type { Day, Habit, Part } from '../core/types';
+import { iconOf, letters, PICKABLE } from '../core/presets';
+import { partName, partTime } from '../core/text';
+import type { Day, Habit, Plan } from '../core/types';
 import { allowReminders, remindersAllowed } from '../platform/notify';
-import { say, saveHabit } from '../store';
+import { lost, say, saveHabit } from '../store';
 import { Button, Card, Icon, RowButton, Segments, Tap, Txt } from '../ui/base';
 import { digits, Group, Input, type InputRef } from '../ui/Field';
 import { Panel } from '../ui/Panel';
 import { PickerField } from '../ui/PickerField';
 import { useTheme } from '../ui/theme';
 
-const PARTS = (['sabah', 'gun', 'aksam'] as const).map((value) => ({ value, title: PART_NAME[value] }));
 const DAYS = DAYS_SHORT.map((title, value) => ({ value, title, label: DAYS_LONG[value] }));
 const TIMES = [1, 2, 3, 4, 5, 6].map((value) => ({ value, title: String(value), label: `Haftada ${value} kez` }));
-/** Hatırlatma ilk açıldığında gelen saat. */
-const USUAL: Record<Part, number> = { sabah: 8 * 60, gun: 12 * 60 + 30, aksam: 21 * 60 };
 
 function IconPicker({ q, onPick }: { q: Draft; onPick: (icon: string) => void }) {
   const t = useTheme();
   const [open, setOpen] = useState(false);
+  const own = q.icon.startsWith('harf:') ? q.icon.slice(5) : '';
   const box = (on: boolean) => ({ height: 48, borderRadius: 12, alignItems: 'center', backgroundColor: on ? t.soft : t.fill, borderWidth: 2, borderColor: on ? t.acc : t.fill }) as const;
   return (
     <Card>
@@ -43,17 +41,22 @@ function IconPicker({ q, onPick }: { q: Draft; onPick: (icon: string) => void })
               ))}
             </View>
           ))}
+          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
+            <Input testID="simge-harf" value={own} onChangeText={(x) => { const v = letters(x); onPick(v ? `harf:${v}` : ''); }} maxLength={2} autoCapitalize="characters" placeholder="AB" accessibilityLabel="Simge yerine kendi harflerin" style={{ width: 76, textAlign: 'center' }} />
+            <Txt size={15} mut style={{ flex: 1 }}>Simge yerine kendi iki harfin</Txt>
+          </View>
         </View>
       )}
     </Card>
   );
 }
 
-export function EditSheet({ h, today }: { h: Habit | undefined; today: Day }) {
+export function EditSheet({ h, plan, today, draft }: { h: Habit | undefined; plan: Plan; today: Day; draft?: Draft }) {
   const t = useTheme();
   const [start] = useState(() => (h ? draftOf(h, today) : emptyDraft()));
-  const [q, setQ] = useState(start);
-  const [goalField, setGoalField] = useState(String(start.n || 8));
+  const [q, setQ] = useState(draft ?? start);
+  const [goalField, setGoalField] = useState(String(q.n || 8));
+  const parts = PART_ORDER.map((value) => ({ value, title: partName(plan, value) }));
   const [blocked, setBlocked] = useState(false);
   const scroll = useRef<ScrollViewInstance>(null);
   const reveal = useRef(false);
@@ -81,7 +84,7 @@ export function EditSheet({ h, today }: { h: Habit | undefined; today: Day }) {
     const answer = await allowReminders();
     reveal.current = answer === 'blocked' ? !blocked : answer === 'ok';
     setBlocked(answer === 'blocked');
-    if (answer === 'ok') put({ rem: USUAL[q.part] });
+    if (answer === 'ok') put({ rem: partTime(plan, q.part) });
   };
 
   /* Saat satırı altta, düğmenin arkasında açılıyor; görünecek kadar kaydır. */
@@ -93,15 +96,19 @@ export function EditSheet({ h, today }: { h: Habit | undefined; today: Day }) {
   };
 
   return (
-    <Panel scroll={scroll} title={h ? 'Alışkanlığı düzenle' : 'Yeni alışkanlık'} dirty={q !== start} footer={<Button title="Kaydet" onPress={save} id="kaydet" />}>
+    <Panel scroll={scroll} title={h ? 'Alışkanlığı düzenle' : 'Yeni alışkanlık'} dirty={q !== start} onLose={() => lost({ kind: 'edit', id: h?.id, draft: q })} footer={<Button title="Kaydet" onPress={save} id="kaydet" />}>
       <Group title="Ne yapacaksın?">
         <Input ref={name} testID="ad" value={q.name} onChangeText={(x) => put({ name: x })} maxLength={40} placeholder="Kitap okumak" accessibilityLabel="Ne yapacaksın?" autoFocus={!h} returnKeyType="done" />
       </Group>
       <Group title="Günün hangi vakti?">
-        <Segments id="vakit" options={PARTS} value={q.part} onChange={(part) => put({ part })} />
+        <Segments id="vakit" size={15} options={parts} value={q.part} onChange={(part) => put({ part })} />
       </Group>
       <Group title="Neyin ardından? (isteğe bağlı)">
         <Input testID="ardindan" value={q.cue} onChangeText={(cue) => put({ cue })} maxLength={60} placeholder="Kahvaltıdan sonra" accessibilityLabel="Neyin ardından? İsteğe bağlı" returnKeyType="done" />
+      </Group>
+      <Group title="Neden yapıyorsun? (isteğe bağlı)">
+        <Input testID="neden" value={q.why} onChangeText={(why) => put({ why })} maxLength={80} placeholder="Daha dinç uyanmak için" accessibilityLabel="Neden yapıyorsun? İsteğe bağlı" autoCorrect returnKeyType="done" />
+        {q.rem !== undefined && !!q.why.trim() && <Txt size={15} mut>Hatırlatmada bu yazı çıkar.</Txt>}
       </Group>
       <Group title="Ne sıklıkta?">
         <Segments id="siklik" options={[{ value: 0, title: 'Belirli günler' }, { value: 1, title: 'Haftada birkaç kez' }]} value={q.w ? 1 : 0} onChange={(v) => put({ w: v ? q.w || 3 : 0 })} />
@@ -122,7 +129,11 @@ export function EditSheet({ h, today }: { h: Habit | undefined; today: Day }) {
               <Input ref={goal} testID="hedef" value={goalField} onChangeText={(x) => { const v = x.replace(/\D/g, '').slice(0, 5); setGoalField(v); put({ n: digits(v) }); }} keyboardType="number-pad" selectTextOnFocus maxLength={5} accessibilityLabel="Günlük hedef sayı" style={{ width: 110 }} />
               <Input testID="birim" value={q.u} onChangeText={(u) => put({ u })} maxLength={12} placeholder="bardak" accessibilityLabel="Birim" autoCapitalize="none" style={{ flex: 1, minWidth: 0 }} />
             </View>
-            <Txt size={15} mut>{q.n > 1 ? `Listede her dokunuş ${stepOf(q.n)} ekler. Gün, ${q.n} olunca tamamlanır.` : 'Hedef en az 2 olsun.'}</Txt>
+            <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
+              <Input testID="adim" value={q.step ? String(q.step) : ''} onChangeText={(x) => put({ step: digits(x.slice(0, 5)) })} keyboardType="number-pad" selectTextOnFocus maxLength={5} placeholder={String(stepOf(Math.max(2, q.n)))} accessibilityLabel="Her dokunuşta eklenen sayı" style={{ width: 110 }} />
+              <Txt style={{ flex: 1 }}>her dokunuşta eklenir</Txt>
+            </View>
+            <Txt size={15} mut>{q.n > 1 ? `Gün, ${q.n} olunca tamamlanır.` : 'Hedef en az 2 olsun.'}</Txt>
           </>
         )}
       </Group>

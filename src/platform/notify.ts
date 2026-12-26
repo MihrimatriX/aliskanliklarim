@@ -36,6 +36,12 @@ export async function allowReminders(): Promise<'ok' | 'no' | 'blocked'> {
 
 const keyOf = (r: Reminder) => `${PREFIX}${r.at.getTime()}-${r.title}-${r.body}`;
 
+/**
+ * Telefon uygulamayı zorla durdurunca (ayarlardan ya da pil koruması) kurulu alarmları siler, ama
+ * kayıtlı listede hâlâ dururlar. Bu yüzden uygulama her baştan başladığında hepsi bir kez yeniden kurulur.
+ */
+let started = false;
+
 async function sync(list: Reminder[]) {
   const old = await Notifications.getAllScheduledNotificationsAsync();
   const mine = new Set(old.map((x) => x.identifier).filter((x) => x.startsWith(PREFIX)));
@@ -45,13 +51,14 @@ async function sync(list: Reminder[]) {
   if (!want.size || !(await remindersAllowed())) return;
   await channel();
   for (const [identifier, r] of want) {
-    if (mine.has(identifier)) continue;
+    if (started && mine.has(identifier)) continue;
     await Notifications.scheduleNotificationAsync({
       identifier,
       content: { title: r.title, body: r.body },
       trigger: { type: Notifications.SchedulableTriggerInputTypes.DATE, date: r.at, channelId: CHANNEL },
     });
   }
+  started = true;
 }
 
 let queue: Promise<void> = Promise.resolve();

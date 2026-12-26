@@ -62,6 +62,8 @@ const MONTHS = ['Ocak', 'Şubat', 'Mart', 'Nisan', 'Mayıs', 'Haziran', 'Temmuz'
 
 const mon = (day: string) => +day.slice(5, 7) - 1;
 export const fmtDay = (d: Day) => `${dayOfMonth(d)} ${MONTHS[mon(d)]}`;
+/** Bu yıl değilse yılıyla birlikte. */
+export const fmtDayOf = (d: Day, today: Day) => (d.slice(0, 4) === today.slice(0, 4) ? fmtDay(d) : `${fmtDay(d)} ${d.slice(0, 4)}`);
 export const fmtDayShort = (d: Day) => `${dayOfMonth(d)} ${MONTHS[mon(d)]!.slice(0, 3)}`;
 export const fmtFull = (d: Day) => `${fmtDay(d)} ${DAYS_LONG[dow(d)]}`;
 export const fmtMonth = (month: string) => `${MONTHS[mon(month)]} ${month.slice(0, 4)}`;

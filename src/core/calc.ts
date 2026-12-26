@@ -33,6 +33,12 @@ export function stepOf(n: number): number {
   return Math.max(1, Math.round((x <= 1 ? 1 : x <= 2 ? 2 : x <= 5 ? 5 : 10) * e));
 }
 
+/** Bu alışkanlıkta bir dokunuş ne ekler; sayılı hedef yoksa 0. */
+export const stepFor = (h: Habit, d: Day) => {
+  const n = targetOf(h, d);
+  return n && Math.min(h.step || stepOf(n), n);
+};
+
 type Week = { days: Set<Day>; done: number; missed: number };
 
 /**

@@ -1,5 +1,5 @@
 import { useState, type ReactNode } from 'react';
-import { StyleSheet, View, type AccessibilityActionEvent, type GestureResponderEvent } from 'react-native';
+import { StyleSheet, View, type AccessibilityActionEvent, type GestureResponderEvent, useWindowDimensions } from 'react-native';
 import Svg, { Path } from 'react-native-svg';
 import { DAYS_LONG, DAYS_SHORT, dow, fmtDay, fmtDayShort, fmtMonthShort } from '../core/date';
 import { slotName, type Cell, grid, hours, trend, week7, weekdays, months } from '../core/stats';
@@ -32,7 +32,7 @@ export function BarRow({ label, value, rate, soft, size = 17 }: { label: string;
   return (
     <View style={{ gap: 5 }} accessible accessibilityLabel={`${label}: ${value}`}>
       <View style={{ flexDirection: 'row', justifyContent: 'space-between', gap: 12 }}>
-        <Txt size={size} style={{ flexShrink: 1 }}>{label}</Txt>
+        <Txt size={size} style={{ flex: 1, minWidth: 0 }}>{label}</Txt>
         <Txt size={size} w={600}>{value}</Txt>
       </View>
       <Bar rate={rate} soft={soft} />
@@ -211,16 +211,17 @@ const CellLegend = () => {
 };
 export function WeekCard({ data }: { data: ReturnType<typeof week7> }) {
   const cell = useCell();
+  const gap = useWindowDimensions().width < 350 ? 2 : 5;
   return (
     <ChartCard title="Son 7 gün">
       <View style={{ gap: 12 }}>
-        <View style={{ flexDirection: 'row', gap: 5 }} {...hidden}>
+        <View style={{ flexDirection: 'row', gap }} {...hidden}>
           <View style={{ flex: 1 }} />
           {data.days.map((d, i) => <Txt key={d} size={14} line={18} center mut={i < 6} w={i < 6 ? 400 : 600} style={{ width: 20 }} maxFontSizeMultiplier={1.1}>{DAYS_SHORT[dow(d)]}</Txt>)}
         </View>
         {data.rows.map((r) => (
-          <View key={r.habit.id} accessible accessibilityLabel={r.label} style={{ flexDirection: 'row', alignItems: 'center', gap: 5 }}>
-            <Txt line={21} style={{ flex: 1, minWidth: 0, paddingRight: 6 }}>{r.habit.name}</Txt>
+          <View key={r.habit.id} accessible accessibilityLabel={r.label} style={{ flexDirection: 'row', alignItems: 'center', gap }}>
+            <Txt size={16} line={20} numberOfLines={r.habit.name.includes(' ') ? 2 : 1} maxFontSizeMultiplier={1.2} style={{ flex: 1, minWidth: 0, paddingRight: 4 }}>{r.habit.name}</Txt>
             {r.cells.map((c, i) => <View key={i} style={[{ width: 20, height: 20, borderRadius: 6 }, cell(c)]} />)}
           </View>
         ))}
@@ -230,6 +231,7 @@ export function WeekCard({ data }: { data: ReturnType<typeof week7> }) {
   );
 }
 export function GridCard({ data }: { data: ReturnType<typeof grid> }) {
+  const t = useTheme();
   const cell = useCell();
   return (
     <ChartCard title="Son 16 hafta">
@@ -239,7 +241,7 @@ export function GridCard({ data }: { data: ReturnType<typeof grid> }) {
             <View style={{ height: 20 }}>
               {!!w.label && <Txt size={13} mut line={18} maxFontSizeMultiplier={1.1} style={{ position: 'absolute', width: 40 }}>{fmtMonthShort(w.label)}</Txt>}
             </View>
-            {w.cells.map((c, j) => <View key={j} style={[{ aspectRatio: 1, borderRadius: 4 }, cell(c)]} />)}
+            {w.cells.map((c, j) => <View key={j} style={[{ aspectRatio: 1, borderRadius: 4 }, c === -1 ? { borderWidth: 1, borderColor: t.line } : cell(c)]} />)}
           </View>
         ))}
       </View>

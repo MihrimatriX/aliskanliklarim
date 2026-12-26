@@ -1,10 +1,9 @@
-import * as Clipboard from 'expo-clipboard';
 import { View } from 'react-native';
-import { writeBackup } from '../core/backup';
 import type { Calc } from '../core/calc';
 import { fmtTime } from '../core/date';
 import { CARD_NAMES, COLOR_NAMES, iconOf, keysOf, MODE_NAMES } from '../core/presets';
-import { followAgain, getState, moveHabit, openSheet, say, setDayEnd, setLook, setOnly } from '../store';
+import { hasWidgets } from '../platform/widget';
+import { followAgain, moveHabit, openSheet, setDayEnd, setLook, setOnly } from '../store';
 import { Button, Card, Icon, IconButton, line, RowButton, Segments, Tap, TIGHT, Txt } from '../ui/base';
 import { Group } from '../ui/Field';
 import { Panel } from '../ui/Panel';
@@ -14,21 +13,17 @@ import { useTheme } from '../ui/theme';
 const ENDS = [0, 1, 2, 3, 4, 5].map((value) => ({ value, title: fmtTime(value * 60), label: value ? `Gece ${fmtTime(value * 60)}` : 'Gece yarısı' }));
 const MODES = keysOf(MODE_NAMES).map((value) => ({ value, title: MODE_NAMES[value] }));
 
-async function copyAll() {
-  try {
-    await Clipboard.setStringAsync(writeBackup(getState().data));
-    say('Verin kopyalandı. Bir yere yapıştırıp sakla.');
-  } catch {
-    say('Kopyalanamadı, yeniden dene');
-  }
-}
-
 export function SettingsSheet({ calc }: { calc: Calc }) {
   const t = useTheme();
   const { look, dayEnd, habits } = calc.data.plan;
   const gone = habits.filter((h) => h.done);
   return (
     <Panel title="Kişiselleştir">
+      <Card>
+        <RowButton first title="Senin bilgilerin" onPress={() => openSheet({ kind: 'me' })} id="bilgilerin" />
+        {hasWidgets() && <RowButton title="Ana ekran widget'ları" onPress={() => openSheet({ kind: 'widgets' })} id="widgetlar" />}
+        <RowButton title="Kayıtların ve yedek" onPress={() => openSheet({ kind: 'data' })} id="kayitlarin" />
+      </Card>
       <Group title="Uygulamanın rengi">
         <View style={{ flexDirection: 'row', gap: 4 }}>
           {keysOf(COLOR_NAMES).map((k) => {
@@ -52,6 +47,7 @@ export function SettingsSheet({ calc }: { calc: Calc }) {
       </Group>
       <Card>
         <RowButton first title="Satırda önceki günleri göster" on={!!look.tik} onPress={() => setLook({ tik: look.tik ? 0 : 1 })} id="tik" />
+        <RowButton title="Listeyi günün vakitlerine ayır" on={!!look.bolum} onPress={() => setLook({ bolum: look.bolum ? 0 : 1 })} id="bolum" />
         {calc.habits.length > 1 && <RowButton title="Alışkanlıkların sırası" onPress={() => openSheet({ kind: 'order' })} id="sira" />}
         <RowButton title="Analizde görünenler" onPress={() => openSheet({ kind: 'cards' })} id="kartlar" />
       </Card>
@@ -63,18 +59,12 @@ export function SettingsSheet({ calc }: { calc: Calc }) {
         <Card>
           {gone.map((h, i) => (
             <View key={h.id} style={[{ flexDirection: 'row', alignItems: 'center', paddingVertical: 6, paddingLeft: 16, paddingRight: 8 }, line(t, !i)]}>
-              <Txt style={{ flex: 1 }}>{h.name}</Txt>
+              <Txt style={{ flex: 1, minWidth: 0 }}>{h.name}</Txt>
               <Tap onPress={() => followAgain(h.id)} label={`${h.name}, yeniden takip et`} style={{ paddingHorizontal: 10 }}><Txt w={600} c={t.acc}>Yeniden takip et</Txt></Tap>
             </View>
           ))}
         </Card>
       )}
-      <View style={{ gap: 8 }}>
-        <Txt mut>Kayıtların bu telefonda duruyor. Ara sıra kopyasını alıp başka bir yerde saklayabilirsin.</Txt>
-        <Button title="Verimi kopyala" kind="soft" onPress={() => void copyAll()} id="kopyala" />
-        <Button title="Yedekten yükle" kind="soft" onPress={() => openSheet({ kind: 'restore' })} id="yedek" />
-        <Button title="Her şeyi sil" kind="danger" onPress={() => openSheet({ kind: 'erase' })} id="hepsini-sil" />
-      </View>
     </Panel>
   );
 }
@@ -88,7 +78,7 @@ export function OrderSheet({ calc }: { calc: Calc }) {
         {list.map((h, i) => (
           <View key={h.id} style={[{ flexDirection: 'row', alignItems: 'center', gap: 6, minHeight: 58, paddingLeft: 16, paddingRight: 8 }, line(t, !i)]}>
             <Icon name={iconOf(h)} size={24} color={t.acc} />
-            <Txt style={{ flex: 1, paddingLeft: 6 }}>{h.name}</Txt>
+            <Txt style={{ flex: 1, minWidth: 0, paddingLeft: 6 }}>{h.name}</Txt>
             <IconButton id={`yukari-${i}`} name="yukari" label={`${h.name} yukarı`} disabled={!i} onPress={() => moveHabit(h.id, -1)} />
             <IconButton id={`asagi-${i}`} name="asagi" label={`${h.name} aşağı`} disabled={i === list.length - 1} onPress={() => moveHabit(h.id, 1)} />
           </View>
@@ -122,7 +112,7 @@ export function FilterSheet({ calc, only }: { calc: Calc; only: string }) {
       <Card>
         {rows.map((h, i) => (
           <Tap key={h.id} id={`sec-${i}`} onPress={() => setOnly(h.id)} role="radio" state={{ checked: only === h.id }} label={h.name} style={[{ minHeight: 56, flexDirection: 'row', alignItems: 'center', justifyContent: 'flex-start', gap: 12, paddingHorizontal: 16, paddingVertical: 8 }, line(t, !i)]}>
-            <Txt style={{ flex: 1 }} w={only === h.id ? 600 : 400} maxFontSizeMultiplier={TIGHT * 1.2}>{h.name}</Txt>
+            <Txt style={{ flex: 1, minWidth: 0 }} w={only === h.id ? 600 : 400} maxFontSizeMultiplier={TIGHT * 1.2}>{h.name}</Txt>
             {only === h.id && <Icon name="ok" color={t.acc} />}
           </Tap>
         ))}

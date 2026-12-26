@@ -37,6 +37,18 @@ export const ICONS = {
   zil: '<path d="M6 10a6 6 0 0 1 12 0c0 5 2 6.5 2 6.5H4S6 15 6 10zM10 19.5a2.2 2.2 0 0 0 4 0"/>',
 } as const;
 export type IconName = keyof typeof ICONS;
+/** Hazır simge ya da kişinin kendi harfleri ("harf:AB"). */
+export type IconKey = IconName | `harf:${string}`;
+
+/** Simgenin 24 birimlik karedeki çizimi; başka bir SVG'nin içine de konabilir. */
+export function iconBody(name: IconKey, color: string, stroke = 2) {
+  if (name.startsWith('harf:')) {
+    const text = name.slice(5);
+    const size = text.length > 1 ? 13.5 : 18;
+    return `<text x="12" y="${12 + size * 0.36}" fill="${color}" font-size="${size}" font-weight="700" font-family="Figtree_700Bold, sans-serif" text-anchor="middle">${text}</text>`;
+  }
+  return `<g fill="none" stroke="${color}" stroke-width="${stroke}" stroke-linecap="round" stroke-linejoin="round">${ICONS[name as IconName]}</g>`;
+}
 /** Simgenin tek başına SVG metni. */
-export const iconXml = (name: IconName, color: string, stroke = 2) =>
-  `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="${color}" stroke-width="${stroke}" stroke-linecap="round" stroke-linejoin="round">${ICONS[name].replaceAll('currentColor', color)}</svg>`;
+export const iconXml = (name: IconKey, color: string, stroke = 2) =>
+  `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">${iconBody(name, color, stroke)}</svg>`;
