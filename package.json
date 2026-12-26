@@ -15,6 +15,7 @@
     "expo-sqlite": "~58.0.20",
     "expo-status-bar": "~58.0.6",
     "expo-system-ui": "~58.0.7",
+    "patch-package": "^8.0.1",
     "react": "19.3.0",
     "react-dom": "19.3.0",
     "react-native": "0.88.2",
@@ -35,7 +36,8 @@
     "ios": "expo start --ios",
     "web": "expo start --web",
     "test": "tsx --test test/*.test.ts",
-    "check": "tsc --noEmit"
+    "check": "tsc --noEmit",
+    "postinstall": "patch-package"
   },
   "private": true,
   "license": "UNLICENSED"

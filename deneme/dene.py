@@ -183,7 +183,7 @@ def _():
     home(); time.sleep(4); shot('yeniden-acilinca'); print('   uygulama açılmadan alarm',a); assert a,'telefon yeniden açılınca hatırlatma kurulmadı'
 def liste():
     dene=[lambda:sh('input keycombination 113 51'),lambda:hold(W//2,int(H*.33)),lambda:hold(W//2,int(H*.5))]
-    acik=lambda:[e for e in nodes() if re.search('widgets_|widget_',e['resource-id']) and 'button' not in e['resource-id']]
+    acik=lambda:[e for e in nodes() if re.search(r'(?<!search_)widgets?_',e['resource-id']) and not re.search('button|quicksearchbox',e['resource-id'])]
     for f in dene:
         home(); f(); time.sleep(3)
         if acik(): return
@@ -205,7 +205,7 @@ def listeden(ad):
             sh(f'input swipe {int(W*.8)} {y} {int(W*.35)} {y} 500'); time.sleep(1)
     seen(has('^'+ad),low=.95); shot('liste-'+ad.split()[0]); e=find(has('^'+ad)); x,y=mid(e); at(x,y,1.5); b=find(has(r'^Add'))
     if b: at(*mid(b),4)
-    else: sh(f'input draganddrop {x} {y-int(60*D) if API<31 else y} {W//2} {int(H*.4)} 3000',t=30); time.sleep(4)
+    else: sh(f'input draganddrop {x} {y+int(70*D) if API<31 else y} {W//2} {int(H*.4)} 3000',t=30); time.sleep(4)
 @step('w-baslatici')
 def _(): listeden('Bugün'); home(); time.sleep(4); shot('widget-baslaticidan'); assert find(has(': (Yap|yapıldı|\\d+/\\d+)$')),'widget ana ekranda yok'
 @step('w-ayarli')
@@ -252,12 +252,16 @@ def _():
             e=find(has(r'tanesinde yapıldı$'))
             if e: break
             sh(f'input swipe {int(W*.9)} {int(H*.6)} {int(W*.1)} {int(H*.6)} 200'); time.sleep(1.5)
-        assert e,'hafta satırı yok'; print('   ',e['content-desc']); at(*mid(e),6 if soguk else 3); shot('baglanti-'+('kapali' if soguk else 'acik')); assert find('duzenle') or find(has('Son 16 hafta')),'ayrıntı açılmadı'; geri(); assert find('sekme-bugun')
+        assert e,'hafta satırı yok'; print('   ',e['content-desc']); at(*mid(e),6 if soguk else 3)
+        if not (find('duzenle') or find(has('Son 16 hafta'))): print('    ilk dokunuş yalnız ölçü aldı'); at(*mid(e),6 if soguk else 3)
+        shot('baglanti-'+('kapali' if soguk else 'acik')); assert find('duzenle') or find(has('Son 16 hafta')),'ayrıntı açılmadı'; geri(); assert find('sekme-bugun')
+def indir():
+    if API<26: tap(has('(?i)^show roots$'),2); tap(has('^Downloads$'),3)
 @step('dosya')
 def _():
-    ac(); tap('ayarlar',2); st('kayitlarin',2); shot('kayitlar'); tap('dosyaya',4); shot('dosya-kaydet'); yaz(); tap(has(r'(?i)^save$'),4); shot('dosya-kaydedildi'); assert find(has('Son yedek: bugün'))
+    ac(); tap('ayarlar',2); st('kayitlarin',2); shot('kayitlar'); tap('dosyaya',4); indir(); shot('dosya-kaydet'); yaz(); tap(has(r'(?i)^save$'),4); shot('dosya-kaydedildi'); assert find(has('Son yedek: bugün'))
     f=sh('ls -la /sdcard/Download /sdcard/Documents 2>/dev/null'); print('   ',f.strip().replace('\n',' / ')); yol=re.search(r'aliskanliklarim-\S+json',f).group(0); t=sh(f'cat /sdcard/Download/{yol}'); j=json.loads(t); print('    dosya',len(t),'bayt',len(j['plan']['habits']),'alışkanlık',j['plan'].get('me')); adb('pull',f'/sdcard/Download/{yol}','cikti/yedek.json')
-    k=len(j['plan']['habits']); st('hepsini-sil',1.5); shot('sil-sor'); tap('sil-onay',3); shot('silindi'); assert find('basla') or find('hazir-0'); st('yedek',2); tap('dosyadan',4); shot('dosya-sec'); yaz(); tap(has(re.escape(yol[:22])),4); shot('dosya-bulundu'); assert find(has(f'{k} alışkanlık')); tap('yukle',3); shot('geri-yuklendi'); yaz(); assert find('sekme-bugun')
+    k=len(j['plan']['habits']); st('hepsini-sil',1.5); shot('sil-sor'); tap('sil-onay',3); shot('silindi'); assert find('basla') or find('hazir-0'); st('yedek',2); tap('dosyadan',4); indir(); shot('dosya-sec'); yaz(); tap(has('^'+re.escape(yol[:22])),4); shot('dosya-bulundu'); assert find(has(f'{k} alışkanlık')); tap('yukle',3); shot('geri-yuklendi'); yaz(); assert find('sekme-bugun')
 @step('mola tarihi')
 def _():
     ac(); st('mola',2); shot('mola'); tap(has('İlk gün: '),2); shot('tarih-secici'); tap('button2'); tap('mola-ver',2); shot('molada'); assert find('mola-bitir'); tap('mola-bitir',2)
@@ -314,11 +318,13 @@ def _():
 @step('buyuk yazi')
 def _():
     for olcek in ('1.3','2.0'):
-        sh(f'settings put system font_scale {olcek}'); sh(f'am force-stop {P}'); ac(); time.sleep(2); a='yazi-'+olcek; shot(a+'-bugun'); scroll(); shot(a+'-bugun2')
+        sh(f'settings put system font_scale {olcek}'); sh(f'am force-stop {P}'); ac(); time.sleep(2); a='yazi-'+olcek; shot(a+'-bugun'); scroll(); shot(a+'-bugun2'); scroll(-.27); scroll(-.27)
         i=next(e['resource-id'] for e in nodes() if e['resource-id'].startswith('ac-')); tap(i,2); shot(a+'-ayrinti'); scroll(.6); shot(a+'-ayrinti2'); geri()
-        st('ekle',2); shot(a+'-ekle'); klavye(); scroll(.6); shot(a+'-ekle2'); scroll(.6); shot(a+'-ekle3'); geri(); geri() if not find('ayarlar') else 0
-        while not find('ayarlar'): scroll(-.3)
-        tap('ayarlar',2); shot(a+'-ayar'); st('bilgilerin',2); shot(a+'-bilgi'); geri(); geri() if not find('ayarlar') else 0
+        st('ekle',2); shot(a+'-ekle'); klavye(); scroll(.6); shot(a+'-ekle2'); scroll(.6); shot(a+'-ekle3'); geri(); geri() if find('kapat') else 0; geri() if find('kapat') else 0
+        for _ in range(12):
+            if find('ayarlar'): break
+            scroll(-.27)
+        tap('ayarlar',2); shot(a+'-ayar'); st('bilgilerin',2); shot(a+'-bilgi'); geri(); geri() if find('kapat') else 0; geri() if find('kapat') else 0
         tap('sekme-analiz',2); shot(a+'-analiz'); scroll(.6); shot(a+'-analiz2'); scroll(.6); shot(a+'-analiz3'); tap('sekme-bugun'); sayfalar(a+'-widget')
     sh('settings put system font_scale 1.0')
 @step('kucuk ekran')
