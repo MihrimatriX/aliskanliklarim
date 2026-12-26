@@ -1,22 +1,15 @@
+import { requireNativeModule } from 'expo';
 import { File } from 'expo-file-system';
-import { startActivityAsync } from 'expo-intent-launcher';
 import { Platform, Share } from 'react-native';
 
-const JSON_TYPE = 'application/json';
 /** Bundan büyük bir dosya bu uygulamanın yedeği olamaz. */
 const MAX = 30_000_000;
 
 /** Kişinin seçtiği yere yazar. Vazgeçerse false döner. */
 export async function saveFile(name: string, text: string): Promise<boolean> {
   if (Platform.OS !== 'android') return (await Share.share({ message: text, title: name })).action === Share.sharedAction;
-  const answer = await startActivityAsync('android.intent.action.CREATE_DOCUMENT', {
-    category: 'android.intent.category.OPENABLE',
-    type: JSON_TYPE,
-    extra: { 'android.intent.extra.TITLE': name },
-  });
-  if (!answer.data) return false;
-  await new File(answer.data).write(text);
-  return true;
+  /* Kaynağı: modules/dosya */
+  return requireNativeModule<{ kaydet(ad: string, metin: string): Promise<boolean> }>('Dosya').kaydet(name, text);
 }
 
 /** Seçilen dosyanın yazısı; vazgeçilirse null, dosya yedek olamayacak kadar büyükse boş. */

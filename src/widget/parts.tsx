@@ -1,5 +1,6 @@
-import type { ReactNode } from 'react';
-import { FlexWidget, TextWidget, type FlexWidgetStyle } from 'react-native-android-widget';
+import type { ReactElement, ReactNode } from 'react';
+import { PixelRatio } from 'react-native';
+import { FlexWidget, ListWidget, TextWidget, type FlexWidgetStyle } from 'react-native-android-widget';
 import { iconBody, type IconKey } from '../core/icons';
 import type { Theme } from '../ui/palette';
 
@@ -18,6 +19,15 @@ export const Box = ({ t, label, children, style, press }: { t: Theme; label?: st
     {children}
   </FlexWidget>
 );
+/**
+ * Satırlar sığıyorsa düz çizilir, yalnız sığmayınca kaydırılan liste olur. Listeyi ana ekran
+ * uygulaması ayrı bir servisten okur ve kimi zaman boş gösterir; düz çizimde böyle bir ara adım yok.
+ */
+export function Rows({ children, row, head, height }: { children: ReactElement[]; row: number; head: number; height: number }) {
+  const room = height - head * Math.max(1, PixelRatio.getFontScale());
+  const Holder = children.length * row <= room ? FlexWidget : ListWidget;
+  return <Holder style={{ width: 'match_parent', height: 'match_parent' }}>{children}</Holder>;
+}
 /** Gösterecek bir şey yokken ya da seçilen alışkanlık silinince. */
 export const Message = ({ t, text }: { t: Theme; text: string }) => (
   <Box t={t} label={text} style={{ justifyContent: 'center', alignItems: 'center', padding: 14 }}>

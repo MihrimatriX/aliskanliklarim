@@ -12,4 +12,7 @@ emulator -accel-check
 nohup emulator -avd t -no-window -no-audio -no-boot-anim -no-snapshot -gpu swiftshader_indirect -memory 3072 -cores $(nproc) -timezone Europe/Istanbul >cikti/emu.txt 2>&1 &
 for i in $(seq 48); do sleep 5; [ "$(timeout 5 adb shell getprop sys.boot_completed 2>/dev/null | tr -d '\r')" = 1 ] && break; done; date; adb devices; tail -5 cikti/emu.txt
 [ "$(timeout 5 adb shell getprop sys.boot_completed | tr -d '\r')" = 1 ] || { echo AÇILMADI; exit 1; }
-sleep 15; timeout 1700 python3 -u deneme/dene.py $1; s=$?; sleep 1; exit $s
+adb shell settings put secure immersive_mode_confirmations confirmed
+# açılıştan sonraki yoğunluk geçsin: yük düşene kadar en çok 100 sn bekle
+sleep 10; for i in $(seq 18); do y=$(timeout 5 adb shell cat /proc/loadavg | cut -d. -f1); [ "${y:-9}" -lt 5 ] && break; sleep 5; done; echo yük $(timeout 5 adb shell cat /proc/loadavg)
+timeout 1700 python3 -u deneme/dene.py $1; s=$?; sleep 1; exit $s

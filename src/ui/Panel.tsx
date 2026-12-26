@@ -27,7 +27,9 @@ type Props = {
 export function Panel({ title, sub, children, footer, back, onBack, dirty, onLose, scroll }: Props) {
   const t = useTheme();
   const inset = useSafeAreaInsets();
-  const { height } = useWindowDimensions();
+  const { height, fontScale } = useWindowDimensions();
+  /** Başlık ve kapatma düğmesi kaydırınca da yerinde durur; dar ekranda yer kalsın diye içerikle birlikte kayar. */
+  const pinned = height / Math.max(1, fontScale) >= 700;
   const move = useRef(new Animated.Value(back ? 1 : 0)).current;
   const go = (to: Sheet | null) => {
     Keyboard.dismiss();
@@ -48,6 +50,17 @@ export function Panel({ title, sub, children, footer, back, onBack, dirty, onLos
     return () => sub.remove();
   });
 
+  const head = (
+    <View style={{ flexDirection: 'row', alignItems: 'flex-start', gap: 12 }}>
+      {back && <IconButton name="l" label="Geri" fill onPress={leave} id="geri" />}
+      <View style={{ flex: 1, paddingTop: back ? 6 : 0 }}>
+        <Txt accessibilityRole="header" size={23} w={600} line={29}>{title}</Txt>
+        {!!sub && <Txt mut>{sub}</Txt>}
+      </View>
+      <IconButton name="x" label="Kapat" fill onPress={close} id="kapat" />
+    </View>
+  );
+
   return (
     <View style={StyleSheet.absoluteFill} accessibilityViewIsModal>
       <Animated.View style={[StyleSheet.absoluteFill, { backgroundColor: '#0b1210', opacity: move.interpolate({ inputRange: [0, 1], outputRange: [0, 0.62] }) }]} />
@@ -67,20 +80,14 @@ export function Panel({ title, sub, children, footer, back, onBack, dirty, onLos
             transform: [{ translateY: move.interpolate({ inputRange: [0, 1], outputRange: [Math.min(420, height * 0.6), 0] }) }],
           }}
         >
+          {pinned && <View style={{ paddingHorizontal: 16, paddingTop: 20, paddingBottom: 12 }}>{head}</View>}
           <ScrollView
             ref={scroll}
             style={{ flexGrow: 0, flexShrink: 1 }}
-            contentContainerStyle={{ padding: 16, paddingTop: 20, paddingBottom: footer ? 16 : 16 + inset.bottom, gap: 18 }}
+            contentContainerStyle={{ padding: 16, paddingTop: pinned ? 4 : 20, paddingBottom: footer ? 16 : 16 + inset.bottom, gap: 18 }}
             keyboardShouldPersistTaps="handled"
           >
-            <View style={{ flexDirection: 'row', alignItems: 'flex-start', gap: 12 }}>
-              {back && <IconButton name="l" label="Geri" fill onPress={leave} id="geri" />}
-              <View style={{ flex: 1, paddingTop: back ? 6 : 0 }}>
-                <Txt accessibilityRole="header" size={23} w={600} line={29}>{title}</Txt>
-                {!!sub && <Txt mut>{sub}</Txt>}
-              </View>
-              <IconButton name="x" label="Kapat" fill onPress={close} id="kapat" />
-            </View>
+            {!pinned && head}
             {children}
           </ScrollView>
           {footer && <View style={{ paddingHorizontal: 16, paddingTop: 8, paddingBottom: 16 + inset.bottom, backgroundColor: t.bg }}>{footer}</View>}

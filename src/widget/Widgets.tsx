@@ -1,9 +1,9 @@
 import type { ReactElement } from 'react';
-import { FlexWidget, ListWidget, OverlapWidget, SvgWidget, TextWidget } from 'react-native-android-widget';
+import { FlexWidget, OverlapWidget, SvgWidget, TextWidget } from 'react-native-android-widget';
 import { iconXml } from '../core/icons';
 import type { MonthCell, Tone, widgetGrid, widgetMonth, widgetOne, widgetRing, widgetWeek } from '../core/widget';
 import type { Theme } from '../ui/palette';
-import { Box, drawing, Message, opens, REGULAR, ringSvg, STRONG, type Size } from './parts';
+import { Box, drawing, Message, opens, REGULAR, ringSvg, Rows, STRONG, type Size } from './parts';
 
 const GONE = 'Bu alışkanlık silinmiş. Widget\'ı kaldırıp yeniden ekleyebilirsin.';
 const toneColor = (t: Theme, x: Tone) => (x < 0 ? undefined : ([t.fill, t.soft, t.mid, t.acc] as const)[x as 0 | 1 | 2 | 3]);
@@ -70,7 +70,7 @@ export function WeekWidget({ data, t, size }: { data: ReturnType<typeof widgetWe
           </FlexWidget>
         ))}
       </FlexWidget>
-      <ListWidget style={{ width: 'match_parent', height: 'match_parent' }}>
+      <Rows row={38} head={46} height={size.height}>
         {data.rows.map((r) => (
           <FlexWidget key={r.id} {...opens(r.id)} accessibilityLabel={r.label} style={{ width: 'match_parent', height: 38, flexDirection: 'row', alignItems: 'center', paddingLeft: 16, paddingRight: 12 }}>
             {wide && <SvgWidget svg={iconXml(r.icon, t.acc)} style={{ width: 20, height: 20, marginRight: 10 }} />}
@@ -80,7 +80,7 @@ export function WeekWidget({ data, t, size }: { data: ReturnType<typeof widgetWe
             <SvgWidget svg={weekSvg(r.cells, t, step)} style={{ width: 7 * step, height: step }} />
           </FlexWidget>
         ))}
-      </ListWidget>
+      </Rows>
     </Box>
   );
 }

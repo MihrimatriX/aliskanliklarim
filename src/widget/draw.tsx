@@ -36,7 +36,7 @@ const known = (x: number) => (x >= 40 ? x : 160);
 export function draw(name: Name, calc: Calc, id: string, t: Theme, given: Size): ReactElement {
   const size = { width: known(given.width), height: known(given.height) };
   const need = !calc.habits.length && PICKS.includes(name);
-  if (need || name === 'Bugun') return <TodayWidget day={widgetDay(calc)} t={t} />;
+  if (need || name === 'Bugun') return <TodayWidget day={widgetDay(calc)} t={t} size={size} />;
   switch (name) {
     case 'Tek': return <OneWidget data={widgetOne(calc, id)} t={t} size={size} />;
     case 'Halka': return <RingWidget data={widgetRing(calc)} t={t} size={size} />;

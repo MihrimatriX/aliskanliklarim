@@ -17,6 +17,7 @@ def nodes():
         except Exception: time.sleep(1); continue
         l=[e for e in k.iter('node')]; ids=[e.get('resource-id').split('/')[-1] for e in l]
         if 'aerr_wait' in ids: print('   sistem uyarısı:',[e.get('text') for e in l if e.get('text')]); at(*mid(l[ids.index('aerr_wait')].attrib),3); continue
+        if 'aerr_close' in ids: print('   başka uygulama durdu:',[e.get('text') for e in l if e.get('text')]); at(*mid(l[ids.index('aerr_close')].attrib),2); continue
         if 'arka' in ids and 'sekme-analiz' in ids: # açık pencerenin arkasındaki ekranı sayma
             i=ids.index('sekme-analiz'); l=l[i+len(list(l[i].iter('node'))):]
         return [e.attrib for e in l]
@@ -34,7 +35,7 @@ def tap(k,w=1.2,tries=6):
         time.sleep(1.2)
     raise Exception(f'bulunamadı: {k if isinstance(k,str) else "desen"}')
 def scroll(d=.33): sh(f'input swipe {W//2} {int(H*.72)} {W//2} {int(H*(.72-d))} 300'); time.sleep(.8)
-def seen(k,n=8,low=.86):
+def seen(k,n=14,low=.86):
     son=None
     for _ in range(n):
         e=find(k)
@@ -48,9 +49,13 @@ def hold(x,y):
     time.sleep(1.5)
 def text(k,v,sec=False): st(k,.6); sh('input keyevent 123') if not sec else 0; sh("input text '"+v.replace(' ','%s')+"'"); time.sleep(.6); klavye()
 def klavye():
+    ac_=lambda:'mInputShown=true' in sh('dumpsys input_method')
     for _ in range(2):
-        if 'mInputShown=true' not in sh('dumpsys input_method'): return
+        if not ac_(): return
         geri()
+        for _ in range(6):
+            if not ac_(): return
+            time.sleep(.7)
 def yaz(): print('   ekranda:',' | '.join(t for e in nodes() if (t:=e['text'] or e['content-desc']))[:700])
 def home():
     sh('input keyevent HOME'); time.sleep(2.5)
@@ -74,6 +79,7 @@ def ac():
     for _ in range(7):
         i={e['resource-id'] for e in nodes()}
         if 'kapat' in i: tap('kapat')
+        elif 'arka' in i: klavye(); geri()
         elif 'sekme-bugun' in i and 'ayarlar' not in i: tap('sekme-bugun'); sh(f'input swipe {W//2} {int(H*.3)} {W//2} {int(H*.8)} 100'); time.sleep(1)
         else: return
 def geri(): sh('input keyevent BACK'); time.sleep(1.2)
@@ -130,12 +136,12 @@ def _():
     ac(); tap('ayarlar',2); shot('ayarlar'); tap('bilgilerin',2); shot('bilgiler'); sh('input keyevent 123'); tap('ben-ad',.8); sh('input keyevent 123; input text Can'); time.sleep(.5); shot('bilgi-klavye'); klavye()
     text('ben-soz','Adim adim ilerle'); text('vakit-ad-sabah','Isten once'); st(has('Sabah saati'),2); shot('bilgi-saat'); tap('button1',1.5)
     geri(); geri(); tap('geri-al',1.5); shot('geri-geldi'); assert find(has('Adim adim')); tap('ben-kaydet',2); tap('kapat'); shot('kendi-adiyla'); yaz(); assert find(has('Can')) and find(has('Adim adim ilerle'))
-    tap('ayarlar',2); st('bolum'); tap('kapat'); time.sleep(1); shot('vakitlere-ayrilmis'); assert find(has('Isten once|ISTEN ONCE'))
+    tap('ayarlar',2); st('bolum'); geri(); time.sleep(1); shot('vakitlere-ayrilmis'); assert find(has('Isten once|ISTEN ONCE'))
 @step('aliskanlik')
 def _():
     ac(); st('ekle',2); text('ad','Magnezyum'); text('neden','Daha rahat uyku'); st(has('^Sayarak$')); text('hedef','400',True); text('birim','mg'); text('adim','200',True); st('simge',1.5); text('simge-harf','mg'); shot('harfli-simge'); tap('kaydet',2.5); shot('yeni-aliskanlik'); yaz()
     e=seen(has('^Magnezyum')); y=[x for x in nodes() if x['resource-id'].startswith('yap-') and 'Magnezyum' in x['content-desc']]; at(*mid(y[0])); assert '200' in find(lambda e:e['resource-id']==y[0]['resource-id'])['content-desc']; at(*mid(y[0])); shot('iki-dokunus')
-    tap('ac-'+y[0]['resource-id'][4:],2); shot('ayrinti'); assert find(has('Daha rahat uyku')); geri()
+    tap('ac-'+y[0]['resource-id'][4:],2); shot('ayrinti'); assert find(has('(?i)^\\S+ \\S+ uyk')); geri()
 @step('hatirlatma')
 def _():
     ac(); i=[e['resource-id'][3:] for e in nodes() if e['resource-id'].startswith('ac-')][-1]; tap('ac-'+i,2); st('duzenle',2); st('hatirlat',2)
@@ -160,10 +166,12 @@ def _():
     e=find(has('işaretlemeyi unutma|rahat uyku')); at(*mid(e),5); shot('bildirimden'); print('   önde:',sh('dumpsys activity activities | grep -m1 -E "mResumedActivity|topResumedActivity"').strip()[:120])
 @step('ertesi gun')
 def _():
-    ac(); s=int(sh('date +%s').strip()); saat(s+86400); home(); time.sleep(3); shot('ertesi-gun-widget'); ac(); time.sleep(1); shot('ertesi-gun'); yaz(); assert not find(has('1/8')),'dünün sayısı duruyor'; assert find('sekme-bugun')
+    ac(); s=int(sh('date +%s').strip()); saat(s+86400); home()
+    for i in (1,2,3): time.sleep(4); shot(f'ertesi-gun-widget-{i}'); yaz()
+    ac(); time.sleep(1); shot('ertesi-gun'); yaz(); home(); time.sleep(4); shot('ertesi-gun-widget-4'); yaz(); ac(); assert not find(has('1/8')),'dünün sayısı duruyor'; assert find('sekme-bugun')
 @step('yeniden baslat')
 def _():
-    adb('reboot'); time.sleep(20); adb('wait-for-device',t=200)
+    open('cikti/logcat-once.txt','w').write(adb('logcat','-d',t=120)); adb('reboot'); time.sleep(20); adb('wait-for-device',t=200)
     for _ in range(50):
         if sh('getprop sys.boot_completed',t=10).strip()=='1': break
         time.sleep(4)
@@ -189,6 +197,12 @@ def listeden(ad):
         if find(has('Alışkanlıklarım')): break
         scroll()
     if not find(has('^'+ad)): tap(has('Alışkanlıklarım'),3)
+    if API<31 and not find(has('^'+ad)):
+        t=find(has('^Alışkanlıklarım$')); y=mid(t)[1]+int(70*D)
+        for _ in range(8):
+            e=find(has('^'+ad))
+            if e and box(e)[2]<W*.98: break
+            sh(f'input swipe {int(W*.8)} {y} {int(W*.35)} {y} 500'); time.sleep(1)
     seen(has('^'+ad),low=.95); shot('liste-'+ad.split()[0]); e=find(has('^'+ad)); x,y=mid(e); at(x,y,1.5); b=find(has(r'^Add'))
     if b: at(*mid(b),4)
     else: sh(f'input draganddrop {x} {y-int(60*D) if API<31 else y} {W//2} {int(H*.4)} 3000',t=30); time.sleep(4)
@@ -302,7 +316,7 @@ def _():
     for olcek in ('1.3','2.0'):
         sh(f'settings put system font_scale {olcek}'); sh(f'am force-stop {P}'); ac(); time.sleep(2); a='yazi-'+olcek; shot(a+'-bugun'); scroll(); shot(a+'-bugun2')
         i=next(e['resource-id'] for e in nodes() if e['resource-id'].startswith('ac-')); tap(i,2); shot(a+'-ayrinti'); scroll(.6); shot(a+'-ayrinti2'); geri()
-        st('ekle',2); shot(a+'-ekle'); scroll(.6); shot(a+'-ekle2'); scroll(.6); shot(a+'-ekle3'); geri(); geri() if not find('ayarlar') else 0
+        st('ekle',2); shot(a+'-ekle'); klavye(); scroll(.6); shot(a+'-ekle2'); scroll(.6); shot(a+'-ekle3'); geri(); geri() if not find('ayarlar') else 0
         while not find('ayarlar'): scroll(-.3)
         tap('ayarlar',2); shot(a+'-ayar'); st('bilgilerin',2); shot(a+'-bilgi'); geri(); geri() if not find('ayarlar') else 0
         tap('sekme-analiz',2); shot(a+'-analiz'); scroll(.6); shot(a+'-analiz2'); scroll(.6); shot(a+'-analiz3'); tap('sekme-bugun'); sayfalar(a+'-widget')

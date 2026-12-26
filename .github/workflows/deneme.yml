@@ -21,7 +21,7 @@ jobs:
         uses: actions/cache@v4
         with:
           path: ${{ matrix.ad }}.apk
-          key: ${{ matrix.ad }}-${{ hashFiles('package-lock.json', 'app.json', 'index.ts', 'src/**', 'assets/**') }}
+          key: ${{ matrix.ad }}-${{ hashFiles('package-lock.json', 'app.json', 'index.ts', 'src/**', 'assets/**', 'modules/**') }}
       - if: steps.apk.outputs.cache-hit != 'true'
         uses: actions/setup-node@v5
         with: { node-version: 24, cache: npm }
@@ -58,7 +58,7 @@ jobs:
       - uses: actions/cache/restore@v4
         with:
           path: ${{ matrix.apk }}.apk
-          key: ${{ matrix.apk }}-${{ hashFiles('package-lock.json', 'app.json', 'index.ts', 'src/**', 'assets/**') }}
+          key: ${{ matrix.apk }}-${{ hashFiles('package-lock.json', 'app.json', 'index.ts', 'src/**', 'assets/**', 'modules/**') }}
           fail-on-cache-miss: true
       - if: matrix.ad == 'a35'
         run: |
