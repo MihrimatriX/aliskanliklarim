@@ -163,7 +163,7 @@ def _():
         time.sleep(10); d=sh(f'dumpsys notification --noredact | grep -A45 "pkg={P}" | grep -E "android.title|android.text"')
         if 'android.title' in d: break
     print('   ',sh('date').strip(),d.strip().replace('\n',' ')); sh('cmd statusbar expand-notifications || service call statusbar 1'); time.sleep(2); shot('bildirim'); assert 'android.title' in d,'bildirim gelmedi'
-    e=find(has('işaretlemeyi unutma|rahat uyku')); at(*mid(e),5); shot('bildirimden'); print('   önde:',sh('dumpsys activity activities | grep -m1 -E "mResumedActivity|topResumedActivity"').strip()[:120])
+    e=find(has('işaretlemeyi unutma|rahat uyku')); at(*mid(e),5); shot('bildirimden'); time.sleep(4); assert find('sekme-bugun'),'bildirimden açılınca boş'; print('   önde:',sh('dumpsys activity activities | grep -m1 -E "mResumedActivity|topResumedActivity"').strip()[:120])
 @step('ertesi gun')
 def _():
     ac(); s=int(sh('date +%s').strip()); saat(s+86400); home()

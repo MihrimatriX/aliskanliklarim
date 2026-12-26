@@ -121,7 +121,12 @@ function Shell() {
 
 export function App() {
   const show = useAppFonts();
-  useEffect(() => { if (show) SplashScreen.hide(); }, [show]);
+  /* Açılış ekranı, ilk sayfa gerçekten çizilince kalksın; hemen kaldırılınca arada boş bir ekran görünüyor. */
+  useEffect(() => {
+    if (!show) return;
+    let id = requestAnimationFrame(() => { id = requestAnimationFrame(() => SplashScreen.hide()); });
+    return () => cancelAnimationFrame(id);
+  }, [show]);
   if (!show) return null;
   return (
     <SafeAreaProvider>
