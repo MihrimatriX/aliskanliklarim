@@ -12,7 +12,7 @@ export function Toast() {
   const over = useStore((s) => !!s.sheet);
   useEffect(() => {
     if (!toast) return;
-    const timer = setTimeout(() => hideToast(toast.id), toast.undo ? 8000 : 3500);
+    const timer = setTimeout(() => hideToast(toast.id), toast.undo ? 8000 : Math.max(3500, toast.text.length * 80));
     return () => clearTimeout(timer);
   }, [toast]);
   if (!toast) return null;

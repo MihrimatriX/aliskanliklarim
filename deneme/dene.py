@@ -205,6 +205,11 @@ def listeden(ad):
             sh(f'input swipe {int(W*.8)} {y} {int(W*.35)} {y} 500'); time.sleep(1)
     seen(has('^'+ad),low=.95); shot('liste-'+ad.split()[0]); e=find(has('^'+ad)); x,y=mid(e); at(x,y,1.5); b=find(has(r'^Add'))
     if b: at(*mid(b),4)
+    elif API<26:
+        X,Y=x,y+int(70*D); T=1500; ev=[f'DispatchPointer(0,0,0,{X},{Y},1,1,0,1,1,0,0)','UserWait(1500)']
+        for i in range(1,21): T+=60; ev+=[f'DispatchPointer(0,{T},2,{X+(W//2-X)*i/20:.0f},{Y+(int(H*.4)-Y)*i/20:.0f},1,1,0,1,1,0,0)','UserWait(60)']
+        ev+=['UserWait(1200)',f'DispatchPointer(0,{T+1200},1,{W//2},{int(H*.4)},1,1,0,1,1,0,0)']
+        open('/tmp/surukle.txt','w').write('type= raw events\ncount= 1\nspeed= 1.0\nstart data >>\n'+'\n'.join(ev)+'\n'); adb('push','/tmp/surukle.txt','/data/local/tmp/surukle.txt'); print('   ',sh('monkey -f /data/local/tmp/surukle.txt 1 2>&1')[-200:].replace('\n',' / ')); time.sleep(4)
     else: sh(f'input draganddrop {x} {y+int(70*D) if API<31 else y} {W//2} {int(H*.4)} 3000',t=30); time.sleep(4)
 @step('w-baslatici')
 def _(): listeden('Bugün'); home(); time.sleep(4); shot('widget-baslaticidan'); assert find(has(': (Yap|yapıldı|\\d+/\\d+)$')),'widget ana ekranda yok'
@@ -228,7 +233,7 @@ def _():
         if find('widget-sec-0'):
             if ad=='Tek': shot('galeri-secim')
             tap('widget-sec-'+('1' if ad!='Izgara' else '0'),2.5)
-        if API<26: shot('galeri-elle'); assert find(has('uzun bas')); geri(); geri(); return
+        if API<26: b=find(has('uzun bas')); shot('galeri-elle'); assert b; geri(); geri(); return
         if ad=='Tek': shot('sabitle-sor'); yaz()
         b=[e for e in nodes() if re.search(r'(?i)^add( automatically| to home screen)?$',e['text'])]; assert b,'ekleme penceresi yok'; at(*mid(b[-1]),3.5); ac()
         while not find('ayarlar'): geri()
@@ -259,7 +264,9 @@ def indir():
     if API<26: tap(has('(?i)^show roots$'),2); tap(has('^Downloads$'),3)
 @step('dosya')
 def _():
-    ac(); tap('ayarlar',2); st('kayitlarin',2); shot('kayitlar'); tap('dosyaya',4); indir(); shot('dosya-kaydet'); yaz(); tap(has(r'(?i)^save$'),4); shot('dosya-kaydedildi'); assert find(has('Son yedek: bugün'))
+    ac(); tap('ayarlar',2); st('kayitlarin',2); shot('kayitlar'); tap('dosyaya',4); indir(); shot('dosya-kaydet'); yaz(); tap(has(r'(?i)^save$'),4)
+    if find(has(r'(?i)^save$')): tap(has(r'(?i)^save$'),4)
+    shot('dosya-kaydedildi'); assert find(has('Son yedek: bugün'))
     f=sh('ls -la /sdcard/Download /sdcard/Documents 2>/dev/null'); print('   ',f.strip().replace('\n',' / ')); yol=re.search(r'aliskanliklarim-\S+json',f).group(0); t=sh(f'cat /sdcard/Download/{yol}'); j=json.loads(t); print('    dosya',len(t),'bayt',len(j['plan']['habits']),'alışkanlık',j['plan'].get('me')); adb('pull',f'/sdcard/Download/{yol}','cikti/yedek.json')
     k=len(j['plan']['habits']); st('hepsini-sil',1.5); shot('sil-sor'); tap('sil-onay',3); shot('silindi'); assert find('basla') or find('hazir-0'); st('yedek',2); tap('dosyadan',4); indir(); shot('dosya-sec'); yaz(); tap(has('^'+re.escape(yol[:22])),4); shot('dosya-bulundu'); assert find(has(f'{k} alışkanlık')); tap('yukle',3); shot('geri-yuklendi'); yaz(); assert find('sekme-bugun')
 @step('mola tarihi')

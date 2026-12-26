@@ -221,7 +221,7 @@ export function WeekCard({ data }: { data: ReturnType<typeof week7> }) {
         </View>
         {data.rows.map((r) => (
           <View key={r.habit.id} accessible accessibilityLabel={r.label} style={{ flexDirection: 'row', alignItems: 'center', gap }}>
-            <Txt size={16} line={20} numberOfLines={2} style={{ flex: 1, minWidth: 0, paddingRight: 4 }}>{r.habit.name}</Txt>
+            <Txt size={16} line={20} numberOfLines={r.habit.name.includes(' ') ? 2 : 1} maxFontSizeMultiplier={1.2} style={{ flex: 1, minWidth: 0, paddingRight: 4 }}>{r.habit.name}</Txt>
             {r.cells.map((c, i) => <View key={i} style={[{ width: 20, height: 20, borderRadius: 6 }, cell(c)]} />)}
           </View>
         ))}
