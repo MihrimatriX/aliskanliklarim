@@ -99,7 +99,7 @@ const toneOf = (c: Calc, h: Habit | null, d: Day): Tone => {
   if (d > c.today) return -1;
   if (!h) return c.heat(d) || (c.dayStat(d)[1] ? 0 : -1);
   const v = c.shown(h, d);
-  return v === 2 ? 3 : v === 1 ? 1 : c.planned(h, d) ? 0 : -1;
+  return v === 2 ? 3 : v === 1 ? 2 : c.planned(h, d) ? 0 : -1;
 };
 
 /** Bu ayın takvimi: seçilen alışkanlık ya da `id` boşsa hepsi. */

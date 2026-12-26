@@ -32,7 +32,7 @@ export function Gallery({ calc }: { calc: Calc }) {
   };
   if (picking) {
     return (
-      <Panel title="Widget neyi göstersin?" sub={ABOUT[picking].title} back={{ kind: 'widgets' }} onBack={() => setPicking(null)}>
+      <Panel key="sec" title="Widget neyi göstersin?" sub={ABOUT[picking].title} back={{ kind: 'widgets' }} onBack={() => setPicking(null)}>
         <PickList calc={calc} name={picking} onPick={(id) => void pin(picking, id)} />
       </Panel>
     );

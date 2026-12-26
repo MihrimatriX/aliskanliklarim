@@ -136,7 +136,7 @@ const Calendar = memo(function Calendar({ calc, month, sel }: { calc: Calc; mont
 
 export function Today() {
   const t = useTheme();
-  const { width } = useWindowDimensions();
+  const { width, fontScale } = useWindowDimensions();
   const calc = useStore((s) => s.calc);
   const sel = useStore((s) => s.sel);
   const month = useStore((s) => s.month);
@@ -149,7 +149,9 @@ export function Today() {
   const title = isToday ? (me?.ad ? `${greeting(hour)} ${me.ad}` : 'Bugün') : yesterday ? 'Dün' : DAYS_LONG[dow(sel)]!;
   const pause = calc.inBreak(sel);
   const [done, total] = calc.dayStat(sel);
-  const fit = !tik ? 0 : width < 350 ? 2 : width < 375 ? 3 : width < 600 ? 4 : 6;
+  /* Yazı büyüdükçe önceki günler azalır, alışkanlığın adı bölünmez. */
+  const room = width / Math.max(1, fontScale);
+  const fit = !tik || room < 300 ? 0 : room < 350 ? 2 : room < 375 ? 3 : room < 600 ? 4 : 6;
   const past = [6, 5, 4, 3, 2, 1].slice(6 - fit).map((i) => add(sel, -i));
   const pill = width < 600 ? 68 : 84;
   const note = calc.noteOf(sel);
@@ -203,7 +205,7 @@ export function Today() {
       </Card>
       {!isToday && <Button title="Bugüne dön" kind="soft" onPress={() => go(today)} id="bugune-don" />}
       <View style={{ flexDirection: 'row', gap: 8 }}>
-        <Button title="Alışkanlık ekle" kind="plain" style={{ flex: 1 }} onPress={() => openSheet({ kind: 'edit' })} id="ekle" />
+        <Button title="Alışkanlık ekle" kind="plain" style={{ flex: 1.4 }} onPress={() => openSheet({ kind: 'edit' })} id="ekle" />
         <Button title="Mola ver" kind="plain" style={{ flex: 1 }} onPress={() => openSheet({ kind: 'break' })} id="mola" />
       </View>
       <Calendar calc={calc} month={month} sel={sel} />

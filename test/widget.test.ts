@@ -40,7 +40,7 @@ test('ay takvimi haftalara tam bölünür, gelecek boş kalır', () => {
   const gun = m.weeks.flat().filter((x) => x);
   assert.equal(gun.length, 31);
   assert.ok(m.weeks.every((w) => w.length === 7));
-  assert.deepEqual(gun.slice(0, 3).map((x) => x!.tone), [3, 1, 0]);
+  assert.deepEqual(gun.slice(0, 3).map((x) => x!.tone), [3, 2, 0]);
   assert.equal(gun.at(-1)!.tone, -1);
   assert.equal(gun.filter((x) => x!.today).length, 1);
   assert.equal(widgetMonth(hesap([alis('a')]), 'silinen'), null);

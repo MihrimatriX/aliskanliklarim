@@ -46,15 +46,36 @@ def hold(x,y):
     if API>=30: sh(f'input motionevent DOWN {x} {y}; sleep 1.5; input motionevent UP {x} {y}')
     else: sh(f'input swipe {x} {y} {x} {y} 1500')
     time.sleep(1.5)
-def text(k,v,sec=False): st(k,.6); sh('input keyevent 123') if not sec else 0; sh("input text '"+v.replace(' ','%s')+"'"); time.sleep(.6); sh('input keyevent 111'); time.sleep(.8)
+def text(k,v,sec=False): st(k,.6); sh('input keyevent 123') if not sec else 0; sh("input text '"+v.replace(' ','%s')+"'"); time.sleep(.6); klavye()
+def klavye():
+    for _ in range(2):
+        if 'mInputShown=true' not in sh('dumpsys input_method'): return
+        geri()
 def yaz(): print('   ekranda:',' | '.join(t for e in nodes() if (t:=e['text'] or e['content-desc']))[:700])
 def home():
     sh('input keyevent HOME'); time.sleep(2.5)
     if API<26:
         e=find('cling_dismiss_longpress_info')
         if e: at(*mid(e))
-kac=lambda: sh('dumpsys alarm',t=90).count('expo.modules.notifications.NOTIFICATION_EVENT')
-def ac(): sh(f'am start -W -n {P}/.MainActivity'); time.sleep(3)
+def zamanlar():
+    a=sh('dumpsys alarm',t=90); son=(int(sh('date +%s').strip())+90*86400)*1000 # widget kutuphanesinin on yillik alarmi sayilmaz
+    ts=[int(x) for x in re.findall(r'Alarm\{\S+ type \d+ (?:origW|w)hen (\d{13}) (?:whenElapsed \d+ )?'+re.escape(P)+r'\}',a)]
+    if not ts:
+        for x in re.findall(re.escape(P)+r'[^\n]*\n(?:[^\n]*\n){0,3}?[^\n]*origWhen=(\d{4}-\d\d-\d\d \d\d:\d\d:\d\d)',a): ts.append(int(sh(f"date -d '{x}' +%s").strip())*1000)
+    ts=sorted({x for x in ts if x<son}); open('cikti/alarm-son.txt' if ts else 'cikti/alarm-yok.txt','w').write(a); return ts
+def kac(bek=0):
+    t=time.time()
+    while True:
+        k=len(zamanlar())
+        if k or time.time()-t>bek: print('    alarm',k,'kayıtlı',sh(f'cat /data/data/{P}/shared_prefs/expo.modules.notifications*.xml | grep -c "<string"').strip()); return k
+        time.sleep(4)
+def ac():
+    sh(f'am start -W -n {P}/.MainActivity'); time.sleep(3)
+    for _ in range(7):
+        i={e['resource-id'] for e in nodes()}
+        if 'kapat' in i: tap('kapat')
+        elif 'sekme-bugun' in i and 'ayarlar' not in i: tap('sekme-bugun'); sh(f'input swipe {W//2} {int(H*.3)} {W//2} {int(H*.8)} 100'); time.sleep(1)
+        else: return
 def geri(): sh('input keyevent BACK'); time.sleep(1.2)
 def step(name):
     def d(f): ALL[name]=f; return f
@@ -106,9 +127,9 @@ def _():
     tap(ids[0]); tap(ids[1]); shot('isaretli'); sh(f'am force-stop {P}'); ac(); time.sleep(2); yaz(); assert find(has('1/8'))
 @step('bilgiler')
 def _():
-    ac(); tap('ayarlar',2); shot('ayarlar'); tap('bilgilerin',2); shot('bilgiler'); sh('input keyevent 123'); tap('ben-ad',.8); sh('input keyevent 123; input text Can'); time.sleep(.5); shot('bilgi-klavye'); sh('input keyevent 111'); time.sleep(.8)
+    ac(); tap('ayarlar',2); shot('ayarlar'); tap('bilgilerin',2); shot('bilgiler'); sh('input keyevent 123'); tap('ben-ad',.8); sh('input keyevent 123; input text Can'); time.sleep(.5); shot('bilgi-klavye'); klavye()
     text('ben-soz','Adim adim ilerle'); text('vakit-ad-sabah','Isten once'); st(has('Sabah saati'),2); shot('bilgi-saat'); tap('button1',1.5)
-    geri(); geri(); time.sleep(.5); shot('kaydedilmedi'); tap('geri-al',1.5); shot('geri-geldi'); assert find(has('Adim adim')); tap('ben-kaydet',2); shot('kendi-adiyla'); yaz(); assert find(has('Can')) and find(has('Adim adim ilerle'))
+    geri(); geri(); tap('geri-al',1.5); shot('geri-geldi'); assert find(has('Adim adim')); tap('ben-kaydet',2); tap('kapat'); shot('kendi-adiyla'); yaz(); assert find(has('Can')) and find(has('Adim adim ilerle'))
     tap('ayarlar',2); st('bolum'); tap('kapat'); time.sleep(1); shot('vakitlere-ayrilmis'); assert find(has('Isten once|ISTEN ONCE'))
 @step('aliskanlik')
 def _():
@@ -122,14 +143,9 @@ def _():
     if e: shot('izin'); at(*mid(e),2)
     time.sleep(1); e=find(has(r'aat.*: ?\d\d\.\d\d')); assert e,'saat alanı yok'; k=find('kaydet'); assert mid(e)[1]<mid(k)[1]-20*D,'saat alanı düğmenin altında'
     at(*mid(e),2); shot('saat-secici'); tap('button1'); tap('kaydet',3); shot('kaydedildi')
-    a=sh('dumpsys alarm | grep -B1 -A3 "expo.modules.notifications.NOTIFICATION_EVENT"'); open('cikti/alarm.txt','w').write(a); k=kac(); print('   kurulu hatırlatma',k, re.findall(r'window=\S+|exactAllowReason=\S+',a)[:4]); assert k
-def ne_zaman():
-    a=sh(f'dumpsys alarm',t=90); ts=[int(x) for x in re.findall(r'RTC(?:_WAKEUP)? #\d+: Alarm\{\S+ type \d+ when (\d{13}) '+P,a)] or [int(x) for x in re.findall(r'type \d+ (?:origW|w)hen (\d{13}) '+re.escape(P),a)]
-    if not ts:
-        for x in re.findall(re.escape(P)+r'[^\n]*\n(?:[^\n]*\n){0,3}?[^\n]*origWhen=(\d{4}-\d\d-\d\d \d\d:\d\d:\d\d)',a): ts.append(int(sh(f"date -d '{x}' +%s").strip())*1000)
-    ts=[x for x in ts if x<(int(sh('date +%s').strip())+90*86400)*1000]
-    if not ts: open('cikti/alarm-tam.txt','w').write(a)
-    return min(ts)//1000
+    k=kac(20); print('   kurulu hatırlatma',k); assert k
+    sh(f'am force-stop {P}'); time.sleep(2); print('   zorla durdurunca',kac()); ac(); k=kac(20); print('   yeniden açınca',k); assert k,'zorla durdurmadan sonra hatırlatma kurulmadı'
+def ne_zaman(): return zamanlar()[0]//1000
 def saat(sec):
     sh('settings put global auto_time 0'); sh(f'date @{sec}'); now=int(sh('date +%s').strip())
     if abs(now-sec)>5: z=sh('date +%z').strip(); x=dt.datetime.fromtimestamp(sec,dt.timezone(dt.timedelta(hours=int(z[:3])))); print('   ',sh(x.strftime('date %m%d%H%M%Y.%S')).strip()); now=int(sh('date +%s').strip())
@@ -159,7 +175,7 @@ def _():
     home(); time.sleep(4); shot('yeniden-acilinca'); print('   uygulama açılmadan alarm',a); assert a,'telefon yeniden açılınca hatırlatma kurulmadı'
 def liste():
     dene=[lambda:sh('input keycombination 113 51'),lambda:hold(W//2,int(H*.33)),lambda:hold(W//2,int(H*.5))]
-    acik=lambda:[e for e in nodes() if re.search('widgets_|widget_',e['resource-id'])]
+    acik=lambda:[e for e in nodes() if re.search('widgets_|widget_',e['resource-id']) and 'button' not in e['resource-id']]
     for f in dene:
         home(); f(); time.sleep(3)
         if acik(): return
@@ -200,7 +216,7 @@ def _():
             tap('widget-sec-'+('1' if ad!='Izgara' else '0'),2.5)
         if API<26: shot('galeri-elle'); assert find(has('uzun bas')); geri(); geri(); return
         if ad=='Tek': shot('sabitle-sor'); yaz()
-        tap(has(r'(?i)^Add'),3.5); ac()
+        b=[e for e in nodes() if re.search(r'(?i)^add( automatically| to home screen)?$',e['text'])]; assert b,'ekleme penceresi yok'; at(*mid(b[-1]),3.5); ac()
         while not find('ayarlar'): geri()
     sayfalar('widget')
 @step('w-dokun')
@@ -280,7 +296,7 @@ def _():
     while not find('sure-365'): time.sleep(.2)
     print('   analiz',round(time.time()-t,1)); t=time.time(); tap('sure-365',.1); find('sure-365'); print('   1 yıl',round(time.time()-t,1)); time.sleep(2)
     for i in range(9): shot(f'cok-analiz-{i+1}'); scroll(.6)
-    tap('sekme-bugun'); i=[e['resource-id'] for e in nodes() if e['resource-id'].startswith('yap-')][1]; tap(i); assert find('sekme-bugun'); a=sh(f'dumpsys alarm | grep -c "{P}"'); print('   alarm',a.strip()); print('   ',re.findall(r'TOTAL(?: PSS)?: *\d+|TOTAL +\d+',sh(f'dumpsys meminfo {P}'))[:1])
+    tap('sekme-bugun'); i=[e['resource-id'] for e in nodes() if e['resource-id'].startswith('yap-')][1]; tap(i); assert find('sekme-bugun'); print('   alarm',kac(30)); print('   ',re.findall(r'TOTAL(?: PSS)?: *\d+|TOTAL +\d+',sh(f'dumpsys meminfo {P}'))[:1])
 @step('buyuk yazi')
 def _():
     for olcek in ('1.3','2.0'):

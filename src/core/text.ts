@@ -25,7 +25,7 @@ export const goalText = (g: Pick<Goal, 'n' | 'u' | 'w'> | null | undefined) =>
 export const rowText = (c: Calc, h: Habit, d: Day) => {
   const w = weeklyOf(h, d);
   return w
-    ? `${monday(d) === monday(c.today) ? 'Bu hafta' : 'O hafta'} ${c.week(h, d).done} / ${w}`
+    ? `${monday(d) === monday(c.today) ? 'Bu hafta' : 'O hafta'} ${c.week(h, d).done}\u00a0/\u00a0${w}`
     : h.cue || goalText(goalAt(h, d)) || partName(c.data.plan, h.part);
 };
 /** Sayıyı Türkçe yazar: 1.538,2 */
