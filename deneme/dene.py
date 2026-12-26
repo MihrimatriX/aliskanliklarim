@@ -261,7 +261,7 @@ def _():
         if not (find('duzenle') or find(has('Son 16 hafta'))): print('    ilk dokunuş yalnız ölçü aldı'); at(*mid(e),6 if soguk else 3)
         shot('baglanti-'+('kapali' if soguk else 'acik')); assert find('duzenle') or find(has('Son 16 hafta')),'ayrıntı açılmadı'; geri(); assert find('sekme-bugun')
 def indir():
-    if API<26: tap(has('(?i)^show roots$'),2); tap(has('^Downloads$'),3)
+    if API<26: tap(has('(?i)^show roots$'),2); at(*mid(max((e for e in nodes() if e['text']=='Downloads'),key=lambda e:mid(e)[1])),3)
 @step('dosya')
 def _():
     ac(); tap('ayarlar',2); st('kayitlarin',2); shot('kayitlar'); tap('dosyaya',4); indir(); shot('dosya-kaydet'); yaz(); tap(has(r'(?i)^save$'),4)
