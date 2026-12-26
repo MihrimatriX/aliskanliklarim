@@ -3,7 +3,7 @@ import { FlexWidget, ListWidget, OverlapWidget, SvgWidget, TextWidget } from 're
 import { iconXml } from '../core/icons';
 import type { MonthCell, Tone, widgetGrid, widgetMonth, widgetOne, widgetRing, widgetWeek } from '../core/widget';
 import type { Theme } from '../ui/palette';
-import { Box, Message, opens, REGULAR, ringSvg, STRONG, type Size } from './parts';
+import { Box, drawing, Message, opens, REGULAR, ringSvg, STRONG, type Size } from './parts';
 
 const GONE = 'Bu alışkanlık silinmiş. Widget\'ı kaldırıp yeniden ekleyebilirsin.';
 const toneColor = (t: Theme, x: Tone) => (x < 0 ? undefined : ([t.fill, t.soft, t.mid, t.acc] as const)[x as 0 | 1 | 2 | 3]);
@@ -51,7 +51,7 @@ function weekSvg(cells: number[], t: Theme, step: number) {
     : c === 0 ? box(x, `fill="${t.fill}"`)
     : c === 3 ? box(x, `fill="none" stroke="${t.acc}" stroke-width="1.5"`)
     : `<circle cx="${x * step + step / 2}" cy="${step / 2}" r="1.5" fill="${t.ring}"/>`).join('');
-  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${7 * step} ${step}">${body}</svg>`;
+  return drawing(7 * step, step, body);
 }
 /** Son yedi günün tablosu. */
 export function WeekWidget({ data, t, size }: { data: ReturnType<typeof widgetWeek>; t: Theme; size: Size }): ReactElement {
@@ -101,7 +101,7 @@ const HEAD = 30;
 export function MonthWidget({ data, t, size }: { data: ReturnType<typeof widgetMonth>; t: Theme; size: Size }): ReactElement {
   if (!data) return <Message t={t} text={GONE} />;
   const w = Math.floor((size.width - 24) / 7);
-  const h = Math.floor((size.height - 24 - HEAD - 18) / data.weeks.length);
+  const h = Math.max(12, Math.floor((size.height - 24 - HEAD - 18) / data.weeks.length));
   const cellW = Math.min(w, Math.round(Math.max(h, 18) * 1.6));
   const cell = (c: MonthCell, i: number) => (
     <FlexWidget key={i} style={{ width: cellW, height: h, padding: 1.5 }}>
@@ -144,14 +144,14 @@ export function GridWidget({ data, t, size }: { data: ReturnType<typeof widgetGr
   const body = data.columns.map((days, x) => days.map((d, y) => {
     const fill = toneColor(t, d.tone);
     const at = `x="${(x * cell + 1.5).toFixed(1)}" y="${(y * cell + 1.5).toFixed(1)}" width="${s}" height="${s}" rx="${Math.min(4, cell / 4).toFixed(1)}"`;
-    return fill || d.today ? `<rect ${at} fill="${fill ?? 'none'}"${d.today ? ` stroke="${t.ink}" stroke-width="1.2"` : ''}/>` : '';
+    return `<rect ${at} fill="${fill ?? 'none'}"${d.today ? ` stroke="${t.ink}" stroke-width="1.2"` : fill ? '' : ` stroke="${t.line}" stroke-width="1"`}/>`;
   }).join('')).join('');
   return (
     <Box t={t} press={opens(data.id)} label={`${data.name}, ${data.sub}`} style={{ padding: 12, alignItems: 'center' }}>
       <FlexWidget style={{ width: 'match_parent', height: HEAD, paddingHorizontal: 4 }}>
         <Header t={t} title={data.name} sub={size.width < 210 ? data.sub.replace('Son 30 gün ', '') : data.sub} />
       </FlexWidget>
-      <SvgWidget svg={`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${w.toFixed(1)} ${(7 * cell).toFixed(1)}">${body}</svg>`} style={{ width: Math.round(w), height: Math.round(7 * cell) }} />
+      <SvgWidget svg={drawing(w, 7 * cell, body)} style={{ width: Math.round(w), height: Math.round(7 * cell) }} />
     </Box>
   );
 }

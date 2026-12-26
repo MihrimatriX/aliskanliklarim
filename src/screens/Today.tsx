@@ -58,7 +58,7 @@ function Row({ calc, h, d, past, pill }: { calc: Calc; h: Habit; d: Day; past: D
         <Ring rate={rate} icon={iconOf(h)} />
         <View style={{ flex: 1 }}>
           <Txt w={500} line={21} maxFontSizeMultiplier={1.4}>{h.name}</Txt>
-          <Txt size={14} mut line={19} maxFontSizeMultiplier={1.4}>{rowText(calc, h, d)}</Txt>
+          <Txt size={14} mut line={19} numberOfLines={2} maxFontSizeMultiplier={1.4}>{rowText(calc, h, d)}</Txt>
         </View>
         {past.length > 0 && (
           <View style={{ flexDirection: 'row' }}>

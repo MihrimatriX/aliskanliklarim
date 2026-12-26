@@ -49,6 +49,7 @@ jobs:
           - { ad: a31, apk: x86, api: 31, sen: 'kur,izinler,isaretle,bilgiler,w-galeri,w-dokun,w-baglanti,dosya,hatirlatma,yeniden baslat,bildirim,pil tasarrufu' }
           - { ad: a33, apk: x86, api: 33, sen: 'kur,isaretle,hatirlatma,cok kayit,w-galeri,w-dokun,pil tasarrufu' }
           - { ad: a34, apk: arm, api: 34, sen: 'kucuk ekran,kur,isaretle,bilgiler,aliskanlik,w-galeri,buyuk yazi' }
+          - { ad: vitrin, apk: arm, api: 35, sen: 'kur,vitrin' }
           - { ad: a36, apk: x86, api: 36, sen: 'kur,izinler,isaretle,aliskanlik,w-galeri,w-dokun,w-baglanti,w-ayarli,dosya,hatirlatma,analiz ve koyu,yeniden baslat,bildirim,tablet' }
     runs-on: ubuntu-latest
     timeout-minutes: 45

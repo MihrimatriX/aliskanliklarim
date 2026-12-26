@@ -59,7 +59,7 @@ export function SettingsSheet({ calc }: { calc: Calc }) {
         <Card>
           {gone.map((h, i) => (
             <View key={h.id} style={[{ flexDirection: 'row', alignItems: 'center', paddingVertical: 6, paddingLeft: 16, paddingRight: 8 }, line(t, !i)]}>
-              <Txt style={{ flex: 1 }}>{h.name}</Txt>
+              <Txt style={{ flex: 1, minWidth: 0 }}>{h.name}</Txt>
               <Tap onPress={() => followAgain(h.id)} label={`${h.name}, yeniden takip et`} style={{ paddingHorizontal: 10 }}><Txt w={600} c={t.acc}>Yeniden takip et</Txt></Tap>
             </View>
           ))}
@@ -78,7 +78,7 @@ export function OrderSheet({ calc }: { calc: Calc }) {
         {list.map((h, i) => (
           <View key={h.id} style={[{ flexDirection: 'row', alignItems: 'center', gap: 6, minHeight: 58, paddingLeft: 16, paddingRight: 8 }, line(t, !i)]}>
             <Icon name={iconOf(h)} size={24} color={t.acc} />
-            <Txt style={{ flex: 1, paddingLeft: 6 }}>{h.name}</Txt>
+            <Txt style={{ flex: 1, minWidth: 0, paddingLeft: 6 }}>{h.name}</Txt>
             <IconButton id={`yukari-${i}`} name="yukari" label={`${h.name} yukarı`} disabled={!i} onPress={() => moveHabit(h.id, -1)} />
             <IconButton id={`asagi-${i}`} name="asagi" label={`${h.name} aşağı`} disabled={i === list.length - 1} onPress={() => moveHabit(h.id, 1)} />
           </View>
@@ -112,7 +112,7 @@ export function FilterSheet({ calc, only }: { calc: Calc; only: string }) {
       <Card>
         {rows.map((h, i) => (
           <Tap key={h.id} id={`sec-${i}`} onPress={() => setOnly(h.id)} role="radio" state={{ checked: only === h.id }} label={h.name} style={[{ minHeight: 56, flexDirection: 'row', alignItems: 'center', justifyContent: 'flex-start', gap: 12, paddingHorizontal: 16, paddingVertical: 8 }, line(t, !i)]}>
-            <Txt style={{ flex: 1 }} w={only === h.id ? 600 : 400} maxFontSizeMultiplier={TIGHT * 1.2}>{h.name}</Txt>
+            <Txt style={{ flex: 1, minWidth: 0 }} w={only === h.id ? 600 : 400} maxFontSizeMultiplier={TIGHT * 1.2}>{h.name}</Txt>
             {only === h.id && <Icon name="ok" color={t.acc} />}
           </Tap>
         ))}

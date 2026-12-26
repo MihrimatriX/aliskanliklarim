@@ -13,8 +13,13 @@ def raw():
 def nodes():
     for _ in range(4):
         x=raw()
-        try: return [e.attrib for e in ET.fromstring(x[x.index('<?xml'):]).iter('node')]
-        except Exception: time.sleep(1)
+        try: k=ET.fromstring(x[x.index('<?xml'):])
+        except Exception: time.sleep(1); continue
+        l=[e for e in k.iter('node')]; ids=[e.get('resource-id').split('/')[-1] for e in l]
+        if 'aerr_wait' in ids: print('   sistem uyarısı:',[e.get('text') for e in l if e.get('text')]); at(*mid(l[ids.index('aerr_wait')].attrib),3); continue
+        if 'arka' in ids and 'sekme-analiz' in ids: # açık pencerenin arkasındaki ekranı sayma
+            i=ids.index('sekme-analiz'); l=l[i+len(list(l[i].iter('node'))):]
+        return [e.attrib for e in l]
     return []
 def match(k): return k if callable(k) else (lambda e:e['resource-id'].split('/')[-1]==k)
 def find(k): return next((e for e in nodes() if match(k)(e)),None)
@@ -30,19 +35,25 @@ def tap(k,w=1.2,tries=6):
     raise Exception(f'bulunamadı: {k if isinstance(k,str) else "desen"}')
 def scroll(d=.33): sh(f'input swipe {W//2} {int(H*.72)} {W//2} {int(H*(.72-d))} 300'); time.sleep(.8)
 def seen(k,n=8,low=.86):
+    son=None
     for _ in range(n):
         e=find(k)
-        if e and mid(e)[1]<H*low and box(e)[3]-box(e)[1]>8*D: return e
-        scroll()
+        if e and box(e)[3]-box(e)[1]>8*D and (mid(e)[1]<H*low or box(e)==son): return e
+        son=box(e) if e else None; scroll()
     raise Exception(f'kaydırınca da yok: {k if isinstance(k,str) else "desen"}')
 def st(k,w=1.2,low=.86): e=seen(k,low=low); at(*mid(e),w); return e
 def hold(x,y):
     if API>=30: sh(f'input motionevent DOWN {x} {y}; sleep 1.5; input motionevent UP {x} {y}')
     else: sh(f'input swipe {x} {y} {x} {y} 1500')
     time.sleep(1.5)
-def text(k,v): st(k,.6); sh('input keyevent 123'); sh("input text '"+v.replace(' ','%s')+"'"); time.sleep(.6); sh('input keyevent 111'); time.sleep(.8)
+def text(k,v,sec=False): st(k,.6); sh('input keyevent 123') if not sec else 0; sh("input text '"+v.replace(' ','%s')+"'"); time.sleep(.6); sh('input keyevent 111'); time.sleep(.8)
 def yaz(): print('   ekranda:',' | '.join(t for e in nodes() if (t:=e['text'] or e['content-desc']))[:700])
-def home(): sh('input keyevent HOME'); time.sleep(2.5)
+def home():
+    sh('input keyevent HOME'); time.sleep(2.5)
+    if API<26:
+        e=find('cling_dismiss_longpress_info')
+        if e: at(*mid(e))
+kac=lambda: sh('dumpsys alarm',t=90).count('expo.modules.notifications.NOTIFICATION_EVENT')
 def ac(): sh(f'am start -W -n {P}/.MainActivity'); time.sleep(3)
 def geri(): sh('input keyevent BACK'); time.sleep(1.2)
 def step(name):
@@ -60,7 +71,7 @@ def olcu():
     s=re.findall(r'(\d+)x(\d+)',sh('wm size'))[-1]; W,H=int(s[0]),int(s[1]); D=int(re.findall(r'\d+',sh('wm density'))[-1])/160; print('ekran',W,H,D)
 print(adb('root')); time.sleep(3); adb('wait-for-device')
 API=int(sh('getprop ro.build.version.sdk')); olcu(); print('API',API)
-sh('logcat -c; logcat -G 8M'); sh('settings put global window_animation_scale 0; settings put global transition_animation_scale 0; settings put global animator_duration_scale 0; settings put system screen_off_timeout 1800000')
+sh('settings put global hide_error_dialogs 1; logcat -c; logcat -G 8M'); sh('settings put global window_animation_scale 0; settings put global transition_animation_scale 0; settings put global animator_duration_scale 0; settings put system screen_off_timeout 1800000')
 APK=sys.argv[1]
 def kur(f): r=adb('install','-r',f,t=300); print('   kurulum',r.strip()[-60:]); assert 'Success' in r,r
 
@@ -77,7 +88,7 @@ def _():
 @step('ustune')
 def _():
     print('   ',re.findall(r'versionName=\S+|versionCode=\d+',sh(f'dumpsys package {P}'))[:2]); kur(APK); print('   ',re.findall(r'versionName=\S+|versionCode=\d+',sh(f'dumpsys package {P}'))[:2])
-    time.sleep(12); a=sh(f'dumpsys alarm | grep "{P}"'); print('   uygulama açılmadan alarm',a.count(P)); assert P in a,'güncellemeden sonra hatırlatma kurulmadı'
+    time.sleep(12); a=kac(); print('   uygulama açılmadan alarm',a); assert a,'güncellemeden sonra hatırlatma kurulmadı'
     home(); time.sleep(3); shot('ustune-widget'); d=[e['content-desc'] for e in nodes()]; assert all(x in d for x in ONCE),'eski widget bozuldu'
     ac(); time.sleep(3); shot('ustune-uygulama'); yaz(); assert not find('basla'),'kayıt gitmiş'; assert find(has('1 / 8')) or find(has('1/8')); 
 @step('izinler')
@@ -101,7 +112,7 @@ def _():
     tap('ayarlar',2); st('bolum'); tap('kapat'); time.sleep(1); shot('vakitlere-ayrilmis'); assert find(has('Isten once|ISTEN ONCE'))
 @step('aliskanlik')
 def _():
-    ac(); st('ekle',2); text('ad','Magnezyum'); text('neden','Daha rahat uyku'); st(has('^Sayarak$')); text('hedef','400'); text('birim','mg'); text('adim','200'); st('simge',1.5); text('simge-harf','mg'); shot('harfli-simge'); tap('kaydet',2.5); shot('yeni-aliskanlik'); yaz()
+    ac(); st('ekle',2); text('ad','Magnezyum'); text('neden','Daha rahat uyku'); st(has('^Sayarak$')); text('hedef','400',True); text('birim','mg'); text('adim','200',True); st('simge',1.5); text('simge-harf','mg'); shot('harfli-simge'); tap('kaydet',2.5); shot('yeni-aliskanlik'); yaz()
     e=seen(has('^Magnezyum')); y=[x for x in nodes() if x['resource-id'].startswith('yap-') and 'Magnezyum' in x['content-desc']]; at(*mid(y[0])); assert '200' in find(lambda e:e['resource-id']==y[0]['resource-id'])['content-desc']; at(*mid(y[0])); shot('iki-dokunus')
     tap('ac-'+y[0]['resource-id'][4:],2); shot('ayrinti'); assert find(has('Daha rahat uyku')); geri()
 @step('hatirlatma')
@@ -111,16 +122,17 @@ def _():
     if e: shot('izin'); at(*mid(e),2)
     time.sleep(1); e=find(has(r'aat.*: ?\d\d\.\d\d')); assert e,'saat alanı yok'; k=find('kaydet'); assert mid(e)[1]<mid(k)[1]-20*D,'saat alanı düğmenin altında'
     at(*mid(e),2); shot('saat-secici'); tap('button1'); tap('kaydet',3); shot('kaydedildi')
-    a=sh(f'dumpsys alarm | grep -A3 "{P}"'); open('cikti/alarm.txt','w').write(a); print('   alarm satırı',a.count(P), re.findall(r'window=\S+|exactAllowReason=\S+',a)[:4]); assert P in a
+    a=sh('dumpsys alarm | grep -B1 -A3 "expo.modules.notifications.NOTIFICATION_EVENT"'); open('cikti/alarm.txt','w').write(a); k=kac(); print('   kurulu hatırlatma',k, re.findall(r'window=\S+|exactAllowReason=\S+',a)[:4]); assert k
 def ne_zaman():
     a=sh(f'dumpsys alarm',t=90); ts=[int(x) for x in re.findall(r'RTC(?:_WAKEUP)? #\d+: Alarm\{\S+ type \d+ when (\d{13}) '+P,a)] or [int(x) for x in re.findall(r'type \d+ (?:origW|w)hen (\d{13}) '+re.escape(P),a)]
     if not ts:
         for x in re.findall(re.escape(P)+r'[^\n]*\n(?:[^\n]*\n){0,3}?[^\n]*origWhen=(\d{4}-\d\d-\d\d \d\d:\d\d:\d\d)',a): ts.append(int(sh(f"date -d '{x}' +%s").strip())*1000)
+    ts=[x for x in ts if x<(int(sh('date +%s').strip())+90*86400)*1000]
     if not ts: open('cikti/alarm-tam.txt','w').write(a)
     return min(ts)//1000
 def saat(sec):
     sh('settings put global auto_time 0'); sh(f'date @{sec}'); now=int(sh('date +%s').strip())
-    if abs(now-sec)>5: x=dt.datetime.fromtimestamp(sec,dt.timezone(dt.timedelta(hours=3))); print('   ',sh(x.strftime('date %m%d%H%M%Y.%S')).strip()); now=int(sh('date +%s').strip())
+    if abs(now-sec)>5: z=sh('date +%z').strip(); x=dt.datetime.fromtimestamp(sec,dt.timezone(dt.timedelta(hours=int(z[:3])))); print('   ',sh(x.strftime('date %m%d%H%M%Y.%S')).strip()); now=int(sh('date +%s').strip())
     assert abs(now-sec)<=5,('saat ayarlanamadı',now,sec); sh('am broadcast -a android.intent.action.TIME_SET >/dev/null')
 @step('bildirim')
 def _():
@@ -141,10 +153,10 @@ def _():
         time.sleep(4)
     time.sleep(25); adb('root'); time.sleep(3); adb('wait-for-device'); sh('input keyevent 82; wm dismiss-keyguard'); time.sleep(3)
     for _ in range(6):
-        a=sh(f'dumpsys alarm | grep "{P}"')
-        if P in a: break
+        a=kac()
+        if a: break
         time.sleep(10)
-    home(); time.sleep(4); shot('yeniden-acilinca'); print('   uygulama açılmadan alarm',a.count(P)); assert P in a,'telefon yeniden açılınca hatırlatma kurulmadı'
+    home(); time.sleep(4); shot('yeniden-acilinca'); print('   uygulama açılmadan alarm',a); assert a,'telefon yeniden açılınca hatırlatma kurulmadı'
 def liste():
     dene=[lambda:sh('input keycombination 113 51'),lambda:hold(W//2,int(H*.33)),lambda:hold(W//2,int(H*.5))]
     acik=lambda:[e for e in nodes() if re.search('widgets_|widget_',e['resource-id'])]
@@ -232,6 +244,15 @@ def _():
 @step('geri tusu')
 def _():
     ac(); tap('ayarlar',2); geri(); assert find('sekme-bugun') and not find('mod-koyu'); geri(); assert P not in sh('dumpsys activity activities | grep -m1 -E "mResumedActivity|topResumedActivity"'); ac(); assert find('sekme-bugun')
+def sec_dosya(ad):
+    sh('mkdir -p /sdcard/Download'); f=f'aliskanliklarim-{ad}.json'
+    sh(f'am broadcast -a android.intent.action.MEDIA_SCANNER_SCAN_FILE -d file:///sdcard/Download/{f} >/dev/null'); time.sleep(2)
+    ac(); tap('ayarlar',2); st('kayitlarin',2); st('yedek',2); st('dosyadan',4); shot(ad+'-sec')
+    if not find(has(f[:-5])): tap(has('(?i)^show roots$')); tap(has('^Downloads$'),3)
+    tap(has(f[:-5]),5)
+@step('vitrin')
+def _():
+    sh('mkdir -p /sdcard/Download'); adb('push','deneme/vitrin.json','/sdcard/Download/aliskanliklarim-vitrin.json'); sec_dosya('vitrin'); tap('yukle',3); shot('v-bugun'); ALL['w-galeri'](); ALL['analiz ve koyu']()
 @step('cok kayit')
 def _():
     random.seed(3); T=dt.date.today(); B=T-dt.timedelta(days=1094); A=['Su içmek','Diş fırçalamak','Yürüyüş','Kitap okumak','Esneme','Akşam çok uzun adı olan bir alışkanlık','Meditasyon','İlaç','Gitar çalmak','Dil çalışmak']
@@ -247,10 +268,8 @@ def _():
         if x%9==0: l['n_']='Bir not '*12
         log[d]=l
     j=json.dumps({'plan':{'id':'cok','dayEnd':3,'habits':hs,'look':{'renk':'mavi'},'mola':[]},'log':log},ensure_ascii=False); open('cikti/cok.json','w').write(j); print('   yedek',len(j)//1024,'KB'); sh('mkdir -p /sdcard/Download'); adb('push','cikti/cok.json','/sdcard/Download/aliskanliklarim-cok.json'); os.remove('cikti/cok.json')
-    sh('am broadcast -a android.intent.action.MEDIA_SCANNER_SCAN_FILE -d file:///sdcard/Download/aliskanliklarim-cok.json >/dev/null'); time.sleep(2)
-    ac(); tap('ayarlar',2); st('kayitlarin',2); tap('yedek',2); tap('dosyadan',4); shot('cok-sec')
-    if not find(has('aliskanliklarim-cok')): tap(has('(?i)^show roots$')); tap(has('^Downloads$'),3)
-    tap(has('aliskanliklarim-cok'),5); assert find(has('30 alışkanlık, 1095')); t=time.time(); tap('yukle',.1)
+    sec_dosya('cok')
+    assert find(has('30 alışkanlık, 1095')); t=time.time(); tap('yukle',.1)
     while not find('sekme-bugun') or find('yukle'): time.sleep(.3)
     print('   yükleme',round(time.time()-t,1),'sn'); shot('cok-bugun'); sh(f'dumpsys gfxinfo {P} reset >/dev/null')
     for _ in range(4): scroll(.55)

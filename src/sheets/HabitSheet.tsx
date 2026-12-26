@@ -3,7 +3,7 @@ import { View } from 'react-native';
 import { goalAt, stepFor, targetOf, type Calc } from '../core/calc';
 import { add, dayOfMonth, DAYS_SHORT, dow, fmtFull, fmtTime } from '../core/date';
 import { facts, grid, months } from '../core/stats';
-import { goalText, lower, partName } from '../core/text';
+import { decimal, goalText, lower, partName } from '../core/text';
 import type { Day, Habit } from '../core/types';
 import { deleteHabit, mark, openSheet, setCount } from '../store';
 import { Button, DayMark, IconButton, Segments, Tap, TIGHT, Txt } from '../ui/base';
@@ -35,7 +35,7 @@ function Counter({ calc, h, d }: { calc: Calc; h: Habit; d: Day }) {
           accessibilityLabel={`Kaç ${unit || 'kez'}`}
           style={{ width: 92, textAlign: 'center', fontSize: 20, paddingHorizontal: 6 }}
         />
-        <Txt mut style={{ flexShrink: 1 }}>/ {target} {unit}</Txt>
+        <Txt mut style={{ flexShrink: 1 }}>/ {decimal(target, 0)} {unit}</Txt>
       </View>
       <IconButton id="artir" name="arti" size={24} fill label={`${step} ekle`} onPress={() => setCount(h, d, count + step)} style={{ width: 52, height: 52, borderRadius: 14 }} />
     </View>

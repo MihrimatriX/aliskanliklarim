@@ -30,7 +30,11 @@ export function claim(name: Name, widgetId: number) {
 /** Seçim yapılmadıysa: takvimde hepsi, öbürlerinde ilk alışkanlık. */
 export const pickOf = (calc: Calc, name: Name, widgetId: number) => chosen(widgetId) ?? (name === 'Ay' ? '' : calc.habits[0]?.id ?? '');
 
-export function draw(name: Name, calc: Calc, id: string, t: Theme, size: Size): ReactElement {
+/** Bazı ana ekranlar ölçüyü bildirmez; o zaman orta bir boy kabul edilir. */
+const known = (x: number) => (x >= 40 ? x : 160);
+
+export function draw(name: Name, calc: Calc, id: string, t: Theme, given: Size): ReactElement {
+  const size = { width: known(given.width), height: known(given.height) };
   const need = !calc.habits.length && PICKS.includes(name);
   if (need || name === 'Bugun') return <TodayWidget day={widgetDay(calc)} t={t} />;
   switch (name) {

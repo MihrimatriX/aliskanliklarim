@@ -1,5 +1,5 @@
 import { useEffect } from 'react';
-import { View } from 'react-native';
+import { Keyboard, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { hideToast, useStore } from '../store';
 import { Tap, Txt } from './base';
@@ -19,7 +19,7 @@ export function Toast() {
   return (
     <View
       pointerEvents="box-none"
-      style={[{ position: 'absolute', left: 16, right: 16, alignItems: 'center' }, over ? { top: inset.top + 32 } : { bottom: inset.bottom + 80 }]}
+      style={[{ position: 'absolute', left: 16, right: 16, alignItems: 'center' }, { bottom: inset.bottom + 80 }, over && Keyboard.isVisible() && { bottom: undefined, top: inset.top + 32 }]}
     >
       <View
         pointerEvents={toast.undo ? 'auto' : 'none'}

@@ -25,6 +25,13 @@ export const Message = ({ t, text }: { t: Theme; text: string }) => (
   </Box>
 );
 
+/**
+ * Kare olmayan çizim. Android tarafı ölçüsü yazılmamış SVG'yi 512'lik bir kareye çizip küçültüyor,
+ * o yüzden ölçü her zaman yazılır; dört kat büyük olması kenarları keskin tutar.
+ */
+export const drawing = (w: number, h: number, body: string) =>
+  `<svg xmlns="http://www.w3.org/2000/svg" width="${Math.round(w * 4)}" height="${Math.round(h * 4)}" viewBox="0 0 ${w.toFixed(1)} ${h.toFixed(1)}">${body}</svg>`;
+
 const R = 44;
 /** 96 birimlik karede ilerleme halkası; ortasına simge konabilir. */
 export function ringSvg(part: number, t: Theme, icon?: IconKey) {

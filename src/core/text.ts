@@ -19,7 +19,7 @@ export const greeting = (hour: number) =>
   hour < 5 || hour > 21 ? 'İyi geceler' : hour < 11 ? 'Günaydın' : hour < 18 ? 'İyi günler' : 'İyi akşamlar';
 
 export const goalText = (g: Pick<Goal, 'n' | 'u' | 'w'> | null | undefined) =>
-  [g?.n && g.n > 1 ? `Günde ${g.n} ${g.u || 'kez'}` : '', g?.w ? `Haftada ${g.w} kez` : ''].filter(Boolean).join(', ');
+  [g?.n && g.n > 1 ? `Günde ${decimal(g.n, 0)} ${g.u || 'kez'}` : '', g?.w ? `Haftada ${g.w} kez` : ''].filter(Boolean).join(', ');
 
 /** Satırın ikinci satırı: haftalık ilerleme, neyin ardından, hedef ya da günün vakti. */
 export const rowText = (c: Calc, h: Habit, d: Day) => {
