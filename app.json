@@ -2,7 +2,8 @@
   "expo": {
     "name": "Alışkanlıklarım",
     "slug": "aliskanliklarim",
-    "version": "1.0.0",
+    "scheme": "aliskanliklarim",
+    "version": "1.1.0",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
     "userInterfaceStyle": "automatic",
@@ -13,8 +14,8 @@
     },
     "android": {
       "package": "app.aliskanliklarim",
-      "versionCode": 1,
-      "allowBackup": true,
+      "versionCode": 2,
+      "allowBackup": false,
       "softwareKeyboardLayoutMode": "resize",
       "predictiveBackGestureEnabled": false,
       "permissions": [
@@ -22,6 +23,9 @@
         "android.permission.USE_EXACT_ALARM"
       ],
       "blockedPermissions": [
+        "android.permission.INTERNET",
+        "android.permission.ACCESS_NETWORK_STATE",
+        "com.google.android.c2dm.permission.RECEIVE",
         "android.permission.SYSTEM_ALERT_WINDOW",
         "android.permission.READ_EXTERNAL_STORAGE",
         "android.permission.WRITE_EXTERNAL_STORAGE"
@@ -136,6 +140,79 @@
               "resizeMode": "horizontal|vertical",
               "previewImage": "./assets/widget.png",
               "updatePeriodMillis": 1800000
+            },
+            {
+              "name": "Tek",
+              "label": "Tek alışkanlık",
+              "description": "Büyük bir düğme, dokununca işaretler",
+              "minWidth": "110dp",
+              "minHeight": "110dp",
+              "targetCellWidth": 2,
+              "targetCellHeight": 2,
+              "maxResizeWidth": "300dp",
+              "maxResizeHeight": "300dp",
+              "resizeMode": "horizontal|vertical",
+              "previewImage": "./assets/widget-tek.png",
+              "updatePeriodMillis": 1800000,
+              "widgetFeatures": "reconfigurable"
+            },
+            {
+              "name": "Halka",
+              "label": "Günün halkası",
+              "description": "Bugünün ne kadarı bitti",
+              "minWidth": "110dp",
+              "minHeight": "110dp",
+              "targetCellWidth": 2,
+              "targetCellHeight": 2,
+              "maxResizeWidth": "300dp",
+              "maxResizeHeight": "300dp",
+              "resizeMode": "horizontal|vertical",
+              "previewImage": "./assets/widget-halka.png",
+              "updatePeriodMillis": 1800000
+            },
+            {
+              "name": "Hafta",
+              "label": "Son 7 gün",
+              "description": "Bütün alışkanlıkların son haftası",
+              "minWidth": "250dp",
+              "minHeight": "110dp",
+              "targetCellWidth": 4,
+              "targetCellHeight": 2,
+              "maxResizeWidth": "600dp",
+              "maxResizeHeight": "800dp",
+              "resizeMode": "horizontal|vertical",
+              "previewImage": "./assets/widget-hafta.png",
+              "updatePeriodMillis": 1800000
+            },
+            {
+              "name": "Ay",
+              "label": "Ay takvimi",
+              "description": "Bu ay, tek bir alışkanlık ya da hepsi",
+              "minWidth": "180dp",
+              "minHeight": "180dp",
+              "targetCellWidth": 4,
+              "targetCellHeight": 3,
+              "maxResizeWidth": "600dp",
+              "maxResizeHeight": "800dp",
+              "resizeMode": "horizontal|vertical",
+              "previewImage": "./assets/widget-ay.png",
+              "updatePeriodMillis": 1800000,
+              "widgetFeatures": "reconfigurable|configuration_optional"
+            },
+            {
+              "name": "Izgara",
+              "label": "Haftalar",
+              "description": "Bir alışkanlığın son ayları",
+              "minWidth": "180dp",
+              "minHeight": "110dp",
+              "targetCellWidth": 4,
+              "targetCellHeight": 2,
+              "maxResizeWidth": "600dp",
+              "maxResizeHeight": "300dp",
+              "resizeMode": "horizontal|vertical",
+              "previewImage": "./assets/widget-izgara.png",
+              "updatePeriodMillis": 1800000,
+              "widgetFeatures": "reconfigurable"
             }
           ]
         }

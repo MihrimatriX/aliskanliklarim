@@ -13,6 +13,9 @@ export function startWidget() {
     widget = null;
   }
 }
+export const hasWidgets = () => !!widget;
+/** Widget'ları gösteren ve ekleten pencere; widget yoksa null. */
+export const gallery = () => widget?.Gallery ?? null;
 export const refreshWidget = () => {
   try {
     widget?.refresh();

@@ -18,7 +18,7 @@ function moment(d: Day, minute: number, dayEnd: number): Date {
  * hedefi dolmuş günler için hatırlatma kurulmaz. Aynı dakikadakiler tek bildirimde birleşir.
  */
 export function planReminders(c: Calc, now = new Date(), limit = 60): Reminder[] {
-  const groups = new Map<number, string[]>();
+  const groups = new Map<number, { line: string; why?: string }[]>();
   for (let i = 0; i < HORIZON; i++) {
     const d = add(c.today, i);
     if (c.inBreak(d)) continue;
@@ -31,15 +31,15 @@ export function planReminders(c: Calc, now = new Date(), limit = 60): Reminder[]
       const target = targetOf(h, d);
       const count = target ? c.countOf(h, d) : 0;
       const line = count > 0 ? `${h.name} (${count} / ${target})` : h.name;
-      groups.set(at, [...(groups.get(at) ?? []), line]);
+      groups.set(at, [...(groups.get(at) ?? []), { line, why: h.why }]);
     }
   }
   return [...groups]
     .sort((a, b) => a[0] - b[0])
     .slice(0, limit)
-    .map(([at, names]) => ({
+    .map(([at, list]) => ({
       at: new Date(at),
-      title: names.length === 1 ? names[0]! : 'Alışkanlıkların',
-      body: names.length === 1 ? 'Yapınca işaretlemeyi unutma.' : names.join(', '),
+      title: list.length === 1 ? list[0]!.line : 'Alışkanlıkların',
+      body: list.length === 1 ? list[0]!.why || 'Yapınca işaretlemeyi unutma.' : list.map((x) => x.line).join(', '),
     }));
 }

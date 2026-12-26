@@ -1,9 +1,9 @@
 import { useEffect, useMemo, useState } from 'react';
 import { View } from 'react-native';
-import { goalAt, stepOf, targetOf, type Calc } from '../core/calc';
+import { goalAt, stepFor, targetOf, type Calc } from '../core/calc';
 import { add, dayOfMonth, DAYS_SHORT, dow, fmtFull, fmtTime } from '../core/date';
 import { facts, grid, months } from '../core/stats';
-import { goalText, lower, PART_NAME } from '../core/text';
+import { decimal, goalText, lower, partName } from '../core/text';
 import type { Day, Habit } from '../core/types';
 import { deleteHabit, mark, openSheet, setCount } from '../store';
 import { Button, DayMark, IconButton, Segments, Tap, TIGHT, Txt } from '../ui/base';
@@ -16,7 +16,7 @@ function Counter({ calc, h, d }: { calc: Calc; h: Habit; d: Day }) {
   const target = targetOf(h, d);
   const unit = goalAt(h, d)?.u ?? '';
   const count = calc.countOf(h, d);
-  const step = stepOf(target);
+  const step = stepFor(h, d);
   const [text, setText] = useState(String(count));
   /* Düğmeyle değişince kutu da değişir; silinip boş bırakılan kutu 0 sayılır. */
   useEffect(() => setText((old) => (digits(old) === count ? old : String(count))), [count]);
@@ -35,7 +35,7 @@ function Counter({ calc, h, d }: { calc: Calc; h: Habit; d: Day }) {
           accessibilityLabel={`Kaç ${unit || 'kez'}`}
           style={{ width: 92, textAlign: 'center', fontSize: 20, paddingHorizontal: 6 }}
         />
-        <Txt mut style={{ flexShrink: 1 }}>/ {target} {unit}</Txt>
+        <Txt mut style={{ flexShrink: 1 }}>/ {decimal(target, 0)} {unit}</Txt>
       </View>
       <IconButton id="artir" name="arti" size={24} fill label={`${step} ekle`} onPress={() => setCount(h, d, count + step)} style={{ width: 52, height: 52, borderRadius: 14 }} />
     </View>
@@ -78,9 +78,10 @@ export function HabitSheet({ calc, h, day }: { calc: Calc; h: Habit; day: Day })
   const [first] = useState(() => add(day < add(today, -6) ? day : today, -6));
   const target = targetOf(h, day);
   const history = useMemo(() => ({ grid: grid(calc, h), months: months(calc, h), facts: facts(calc, h) }), [calc, h]);
-  const sub = [h.cue || PART_NAME[h.part], lower(goalText(goalAt(h, today))), h.rem === undefined ? '' : `hatırlatma ${fmtTime(h.rem)}`].filter(Boolean).join(', ');
+  const sub = [h.cue || partName(calc.data.plan, h.part), lower(goalText(goalAt(h, today))), h.rem === undefined ? '' : `hatırlatma ${fmtTime(h.rem)}`].filter(Boolean).join(', ');
   return (
     <Panel title={h.name} sub={sub}>
+      {!!h.why && <Txt>{h.why}</Txt>}
       <View style={{ gap: 10 }}>
         <Week calc={calc} h={h} d={day} first={first} onPick={(d) => openSheet({ kind: 'habit', id: h.id, day: d })} />
         <Group title={day === today ? 'Bugün' : fmtFull(day)}>

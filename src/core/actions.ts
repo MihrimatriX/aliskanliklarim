@@ -1,7 +1,8 @@
 import { targetOf, weeklyOf, ALL_DAYS, goalAt } from './calc';
 import { add } from './date';
+import { readMe } from './backup';
 import { uid } from './presets';
-import type { Data, Day, DayLog, Goal, Habit, Look, Part, Plan } from './types';
+import type { Data, Day, DayLog, Goal, Habit, Look, Me, Part, Plan } from './types';
 
 /* Kayıt hiç yerinde değişmez; her işlem yeni bir kayıt döndürür. */
 
@@ -10,6 +11,8 @@ const withDay = (data: Data, d: Day, patch: DayLog): Data => ({
   log: { ...data.log, [d]: { ...data.log[d], ...patch } },
 });
 export const withPlan = (data: Data, patch: Partial<Plan>): Data => ({ ...data, plan: { ...data.plan, ...patch } });
+/** Kişinin bilgileri; boş bırakılan alan hiç yazılmaz. */
+export const setMe = (data: Data, me: Me): Data => withPlan(data, { me: readMe(me) });
 export const setLook = (data: Data, patch: Partial<Look>): Data =>
   withPlan(data, { look: { ...data.plan.look, ...patch } });
 
@@ -41,6 +44,7 @@ export type Draft = {
   id?: string;
   name: string;
   cue: string;
+  why: string;
   part: Part;
   icon: string;
   days: number[];
@@ -49,11 +53,13 @@ export type Draft = {
   /** 0: günde bir kez. */
   n: number;
   u: string;
+  /** Dokunuşun ekleyeceği miktar; 0: hedefe göre. */
+  step: number;
   rem?: number;
 };
-export const emptyDraft = (): Draft => ({ name: '', cue: '', part: 'sabah', icon: '', days: [...ALL_DAYS], w: 0, n: 0, u: '' });
+export const emptyDraft = (): Draft => ({ name: '', cue: '', why: '', part: 'sabah', icon: '', days: [...ALL_DAYS], w: 0, n: 0, u: '', step: 0 });
 export const draftOf = (h: Habit, today: Day): Draft => ({
-  id: h.id, name: h.name, cue: h.cue, part: h.part, icon: h.icon ?? '',
+  id: h.id, name: h.name, cue: h.cue, why: h.why ?? '', part: h.part, icon: h.icon ?? '', step: h.step ?? 0,
   days: weeklyOf(h, today) ? [...ALL_DAYS] : [...(goalAt(h, today)?.days ?? ALL_DAYS)],
   w: weeklyOf(h, today), n: targetOf(h, today), u: goalAt(h, today)?.u ?? '', rem: h.rem,
 });
@@ -74,7 +80,11 @@ export function saveDraft(data: Data, q: Draft, today: Day, now = new Date()): D
     ...(q.w ? { w: q.w } : {}),
     ...(q.n ? { n: q.n, u: q.u.trim() } : {}),
   };
-  const fields = { name: q.name.trim(), cue: q.cue.trim(), part: q.part, icon: q.icon, rem: q.rem };
+  const why = q.why.trim();
+  const fields = {
+    name: q.name.trim(), cue: q.cue.trim(), part: q.part, icon: q.icon, rem: q.rem,
+    why: why || undefined, step: q.n && q.step ? Math.min(q.step, q.n) : undefined,
+  };
   if (!q.id)
     return withPlan(data, { habits: [...data.plan.habits, { id: uid(), ...fields, start: today, hist: [goal] }] });
   const old = data.plan.habits.find((h) => h.id === q.id);

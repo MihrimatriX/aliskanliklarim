@@ -24,13 +24,18 @@ export type Habit = {
   name: string;
   /** Neyin ardından yapılacağı. */
   cue: string;
+  /** Kendi nedeni; hatırlatmada da bu yazar. */
+  why?: string;
   part: Part;
+  /** Hazır simgenin adı ya da "harf:AB". */
   icon?: string;
   start: Day;
   /** Hedefin geçmişi; değişiklik geçmiş günleri etkilemez. */
   hist: Goal[];
   /** Hatırlatma saati, gece yarısından beri dakika. */
   rem?: number;
+  /** Sayılı hedefte bir dokunuşun eklediği miktar; yoksa hedefe göre bulunur. */
+  step?: number;
   /** Eski kayıtlardan: takibi bırakılmış. */
   done?: unknown;
 };
@@ -58,7 +63,18 @@ export type Look = {
   tik: 0 | 1;
   /** 1: elle verilen sıra, 0: günün vaktine göre. */
   sira: 0 | 1;
+  /** Liste günün vakitlerine ayrılsın mı. */
+  bolum: 0 | 1;
   gizli: CardName[];
+};
+
+/** Kişinin kendi bilgileri. Hepsi isteğe bağlıdır ve yalnız telefonda durur. */
+export type Me = {
+  ad?: string;
+  /** Bugün ekranında görünen kendi cümlesi. */
+  soz?: string;
+  /** Günün vakitlerine verdiği adlar ve hatırlatmanın gelmesini istediği saatler. */
+  vakit?: Partial<Record<Part, { ad?: string; saat?: number }>>;
 };
 
 export type Plan = {
@@ -68,6 +84,7 @@ export type Plan = {
   habits: Habit[];
   look: Look;
   mola: Break[];
+  me?: Me;
 };
 
 export type Data = { plan: Plan; log: Log };

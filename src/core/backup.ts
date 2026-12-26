@@ -1,6 +1,7 @@
 import { isDay } from './date';
 import { CARD_NAMES, COLOR_NAMES, defaultLook, emptyPlan, isPart, MODE_NAMES } from './presets';
-import type { Break, CardName, Data, DayLog, Goal, Habit, Log, Look, Plan } from './types';
+import { PART_ORDER } from './calc';
+import type { Break, CardName, Data, DayLog, Goal, Habit, Log, Look, Me, Plan } from './types';
 
 type Raw = Record<string, unknown>;
 const isObj = (x: unknown): x is Raw => typeof x === 'object' && x !== null && !Array.isArray(x);
@@ -22,8 +23,24 @@ export function readLook(x: unknown): Look {
     mod: has(MODE_NAMES, x.mod) ? x.mod : d.mod,
     tik: x.tik === 0 ? 0 : 1,
     sira: x.sira ? 1 : 0,
+    bolum: x.bolum ? 1 : 0,
     gizli: Array.isArray(x.gizli) ? x.gizli.filter((k): k is CardName => has(CARD_NAMES, k)) : [],
   };
+}
+export function readMe(x: unknown): Me | undefined {
+  if (!isObj(x)) return undefined;
+  const ad = str(x.ad, 24).trim();
+  const soz = str(x.soz, 80).trim();
+  const vakit: NonNullable<Me['vakit']> = {};
+  for (const k of PART_ORDER) {
+    const v = isObj(x.vakit) ? x.vakit[k] : undefined;
+    if (!isObj(v)) continue;
+    const name = str(v.ad, 14).trim();
+    const saat = int(v.saat, 0, 1439);
+    if (name || saat !== undefined) vakit[k] = { ...(name ? { ad: name } : {}), ...(saat !== undefined ? { saat } : {}) };
+  }
+  const me: Me = { ...(ad ? { ad } : {}), ...(soz ? { soz } : {}), ...(Object.keys(vakit).length ? { vakit } : {}) };
+  return Object.keys(me).length ? me : undefined;
 }
 function readGoal(x: unknown): Goal | null {
   if (!isObj(x) || !isDay(x.from) || !Array.isArray(x.days)) return null;
@@ -42,9 +59,13 @@ function readHabit(x: unknown): Habit | null {
     .sort((a, b) => (a.from < b.from ? -1 : a.from > b.from ? 1 : 0));
   if (!hist.length) return null;
   const rem = int(x.rem, 0, 1439);
+  const step = int(x.step, 1, 99999);
+  const why = str(x.why, 80).trim();
   return {
     id: x.id, name: str(x.name, 40), cue: str(x.cue, 60), part: isPart(x.part) ? x.part : 'gun', start: x.start, hist,
-    ...(typeof x.icon === 'string' ? { icon: x.icon } : {}),
+    ...(typeof x.icon === 'string' ? { icon: x.icon.slice(0, 20) } : {}),
+    ...(why ? { why } : {}),
+    ...(step ? { step } : {}),
     ...(rem !== undefined ? { rem } : {}),
     ...(x.done ? { done: x.done } : {}),
   };
@@ -52,6 +73,7 @@ function readHabit(x: unknown): Habit | null {
 export function readPlan(x: unknown): Plan | null {
   if (!isObj(x) || !Array.isArray(x.habits)) return null;
   const seen = new Set<string>();
+  const me = readMe(x.me);
   return {
     id: str(x.id, 40) || emptyPlan().id,
     dayEnd: int(x.dayEnd, 0, 5) ?? 3,
@@ -60,6 +82,7 @@ export function readPlan(x: unknown): Plan | null {
     mola: (Array.isArray(x.mola) ? x.mola : []).filter(
       (m): m is Break => isObj(m) && isDay(m.from) && isDay(m.to) && m.from <= m.to,
     ).map(({ from, to }) => ({ from, to })),
+    ...(me ? { me } : {}),
   };
 }
 export function readLog(x: unknown): Log {

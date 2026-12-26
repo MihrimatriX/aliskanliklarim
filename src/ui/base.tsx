@@ -4,7 +4,7 @@ import {
   type AccessibilityRole, type AccessibilityState, type StyleProp, type TextProps, type TextStyle, type ViewStyle,
 } from 'react-native';
 import Svg, { Circle, SvgXml } from 'react-native-svg';
-import { iconXml, type IconName } from '../core/icons';
+import { iconXml, type IconKey, type IconName } from '../core/icons';
 import type { Hex, Theme } from './palette';
 import { useTheme } from './theme';
 
@@ -29,7 +29,7 @@ export const Head = ({ children, size = 19, ...p }: TxtProps) => (
   <Txt accessibilityRole="header" size={size} w={600} line={Math.round(size * 1.25)} {...p}>{children}</Txt>
 );
 
-export const Icon = memo(function Icon({ name, size = 22, color, stroke = 2 }: { name: IconName; size?: number; color: Hex; stroke?: number }) {
+export const Icon = memo(function Icon({ name, size = 22, color, stroke = 2 }: { name: IconKey; size?: number; color: Hex; stroke?: number }) {
   return (
     <SvgXml
       width={size}
@@ -155,7 +155,7 @@ export function Segments<T extends string | number>({ options, value, onChange, 
 const R = 22;
 const AROUND = 2 * Math.PI * R;
 /** Son 30 günün halkası, ortasında alışkanlığın simgesi. */
-export const Ring = memo(function Ring({ rate, icon }: { rate: number; icon: IconName }) {
+export const Ring = memo(function Ring({ rate, icon }: { rate: number; icon: IconKey }) {
   const t = useTheme();
   return (
     <View style={{ width: 48, height: 48, alignItems: 'center', justifyContent: 'center' }}>

@@ -76,7 +76,7 @@ function RankingCard({ data, demo }: { data: NonNullable<ReturnType<typeof S.ran
           <Icon name={iconOf(h)} size={24} color={t.acc} />
           <View style={{ flex: 1, gap: 7 }}>
             <View style={{ flexDirection: 'row', alignItems: 'baseline', gap: 8 }}>
-              <Txt style={{ flex: 1 }}>{h.name}</Txt>
+              <Txt numberOfLines={2} style={{ flex: 1, minWidth: 0 }}>{h.name}</Txt>
               {!!delta && <Txt size={14} mut>{delta > 0 ? '+' : '−'}{Math.abs(delta)}</Txt>}
               <Txt w={600}>{rate === null ? 'henüz yok' : `%${rate}`}</Txt>
             </View>
@@ -109,7 +109,7 @@ function MatrixCard({ data }: { data: NonNullable<ReturnType<typeof S.matrix>> }
             accessibilityLabel={`${r.habit.name}: ${r.rates.map((p, i) => (p === null ? '' : `${DAYS_LONG[i]} yüzde ${p}`)).filter(Boolean).join(', ')}`}
             style={{ flexDirection: 'row', flexWrap: stack ? 'wrap' : 'nowrap', alignItems: 'center', gap: 3 }}
           >
-            <Txt size={15} line={18} style={stack ? { width: '100%', paddingTop: 6 } : { flex: 1, minWidth: 0, paddingRight: 4 }} maxFontSizeMultiplier={TIGHT}>{r.habit.name}</Txt>
+            <Txt size={15} line={18} style={stack ? { width: '100%', paddingTop: 6 } : { flex: 1, minWidth: 0, paddingRight: 4 }} numberOfLines={2} maxFontSizeMultiplier={TIGHT}>{r.habit.name}</Txt>
             {r.rates.map((p, i) => (
               <View key={i} style={{ ...cell, height: 32, borderRadius: 7, alignItems: 'center', justifyContent: 'center', backgroundColor: p === null ? undefined : tone(p) }}>
                 {p !== null && <Txt size={13} line={17} c={p >= 80 ? t.on : t.ink} maxFontSizeMultiplier={1.1}>{p}</Txt>}

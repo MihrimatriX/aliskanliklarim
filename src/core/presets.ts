@@ -1,6 +1,6 @@
 import { ALL_DAYS, PART_ORDER } from './calc';
-import { ICONS, type IconName } from './icons';
-import { lower } from './text';
+import { ICONS, type IconKey, type IconName } from './icons';
+import { lower, upper } from './text';
 import type { CardName, ColorName, Day, Goal, Habit, Look, ModeName, Part, Plan } from './types';
 
 export const uid = () => Math.random().toString(36).slice(2, 9) + Date.now().toString(36).slice(-3);
@@ -33,7 +33,7 @@ export const CARD_NAMES: Record<CardName, string> = {
 };
 export const keysOf = <K extends string>(o: Record<K, unknown>) => Object.keys(o) as K[];
 
-export const defaultLook = (): Look => ({ renk: 'yesil', mod: '', tik: 1, sira: 0, gizli: [] });
+export const defaultLook = (): Look => ({ renk: 'yesil', mod: '', tik: 1, sira: 0, bolum: 0, gizli: [] });
 export const emptyPlan = (): Plan => ({ id: uid(), dayEnd: 3, habits: [], look: defaultLook(), mola: [] });
 
 export const PICKABLE: IconName[] = [
@@ -51,8 +51,13 @@ const BY_NAME: [IconName, string[]][] = [
 ];
 const BY_PART: Record<Part, IconName> = { sabah: 'gunes', gun: 'gunduz', aksam: 'ay' };
 
+/** Simge yerine yazılan harfler: en çok iki harf ya da rakam, büyük yazılır. */
+export const letters = (s: string) => upper(s.replace(/[^0-9A-Za-zÇĞİÖŞÜçğıöşüÂÎÛâîû]/g, '')).slice(0, 2);
+
 /** Seçilmiş simge, yoksa addan bulunan, o da yoksa günün vakti. */
-export function iconOf(h: Pick<Habit, 'name' | 'part' | 'icon'>): IconName {
+export function iconOf(h: Pick<Habit, 'name' | 'part' | 'icon'>): IconKey {
+  const own = h.icon?.startsWith('harf:') ? letters(h.icon.slice(5)) : '';
+  if (own) return `harf:${own}`;
   if (h.icon && h.icon in ICONS && PICKABLE.includes(h.icon as IconName)) return h.icon as IconName;
   const words = ` ${lower(h.name).replace(/[^0-9a-zçğıöşüâîû]+/g, ' ')} `;
   return BY_NAME.find(([, keys]) => keys.some((k) => words.includes(` ${k}`)))?.[0] ?? BY_PART[h.part];
