@@ -65,6 +65,10 @@ export function saveData(store: Store, prev: Data | null, next: Data): void {
   }
 }
 
+/** Kaydın kendisi olmayan küçük bilgiler: son yedeğin günü (`yedek`) ve widget seçimleri (`w-…`). */
+export const BACKUP_DAY = 'yedek';
+export const WIDGET = 'w-';
+
 export function eraseData(store: Store): void {
-  for (const key of store.keys()) if (key === PLAN || MONTH.test(key) || key.startsWith('bozuk-')) store.remove(key);
+  for (const key of store.keys()) if (key === PLAN || MONTH.test(key) || key.startsWith('bozuk-') || key.startsWith(WIDGET) || key === BACKUP_DAY) store.remove(key);
 }

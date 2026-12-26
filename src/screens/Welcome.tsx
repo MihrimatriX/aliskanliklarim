@@ -5,7 +5,7 @@ import { fromPreset, PRESETS } from '../core/presets';
 import { goalText } from '../core/text';
 import { openSheet, say, start, useStore } from '../store';
 import { Button, Card, Icon, line, Tap, Txt } from '../ui/base';
-import { Input } from '../ui/Field';
+import { Group, Input } from '../ui/Field';
 import { useTheme } from '../ui/theme';
 
 /** İlk açılış: hazır alışkanlıklardan seç ya da kendin yaz. */
@@ -16,6 +16,7 @@ export function Welcome() {
   const [picked, setPicked] = useState<number[]>([]);
   const [own, setOwn] = useState<string[]>([]);
   const [text, setText] = useState('');
+  const [ad, setAd] = useState('');
 
   const withText = () => (text.trim() ? [...own, text.trim()] : own);
   const add = () => { setOwn(withText()); setText(''); };
@@ -25,7 +26,7 @@ export function Welcome() {
     start([
       ...PRESETS.filter((_, i) => picked.includes(i)).map((p) => fromPreset(p, today)),
       ...names.map((name) => fromPreset({ name, cue: '', part: 'gun' }, today)),
-    ]);
+    ], ad);
   };
   const row = (key: string, name: string, sub: string, on: boolean, first: boolean, onPress: () => void) => (
     <Tap key={key} id={key} onPress={onPress} role="checkbox" state={{ checked: on }} label={sub ? `${name}, ${sub}` : name} style={[{ minHeight: 60, flexDirection: 'row', alignItems: 'center', justifyContent: 'flex-start', gap: 14, paddingHorizontal: 16, paddingVertical: 8 }, line(t, first)]}>
@@ -53,6 +54,9 @@ export function Welcome() {
           <Input testID="baska" value={text} onChangeText={setText} onSubmitEditing={add} submitBehavior="submit" maxLength={40} placeholder="Başka bir şey yaz" accessibilityLabel="Başka bir alışkanlık" returnKeyType="done" style={{ flex: 1, minWidth: 0 }} />
           <Button title="Ekle" kind="soft" onPress={add} id="baska-ekle" />
         </View>
+        <Group title="Sana nasıl seslenelim? (isteğe bağlı)">
+          <Input testID="adin" value={ad} onChangeText={setAd} maxLength={24} placeholder="Adın" accessibilityLabel="Adın, isteğe bağlı" autoCapitalize="words" returnKeyType="done" />
+        </Group>
         <Button title="Yedekten yükle" kind="plain" onPress={() => openSheet({ kind: 'restore' })} id="yedek" />
       </ScrollView>
       <View style={{ width: '100%', maxWidth: 620, alignSelf: 'center', paddingHorizontal: 16, paddingTop: 8, paddingBottom: inset.bottom + 16 }}>

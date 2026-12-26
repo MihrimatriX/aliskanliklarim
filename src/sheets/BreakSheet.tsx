@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { View } from 'react-native';
-import { add, fmtDay } from '../core/date';
+import { add, fmtDayOf } from '../core/date';
 import type { Break, Day } from '../core/types';
 import { addBreak, removeBreak, say } from '../store';
 import { Button, Card, Head, line, Tap, Txt } from '../ui/base';
@@ -31,8 +31,8 @@ export function BreakSheet({ breaks, today }: { breaks: Break[]; today: Day }) {
           <Card>
             {rows.map((m, k) => (
               <View key={m.i} style={[{ flexDirection: 'row', alignItems: 'center', paddingVertical: 6, paddingLeft: 16, paddingRight: 8 }, line(t, !k)]}>
-                <Txt style={{ flex: 1 }}>{fmtDay(m.from)}{m.to === m.from ? '' : ` ile ${fmtDay(m.to)} arası`}</Txt>
-                <Tap id={`mola-sil-${k}`} onPress={() => removeBreak(m.i)} label={`${fmtDay(m.from)} molasını sil`} style={{ paddingHorizontal: 12 }}><Txt w={600} c={t.acc}>Sil</Txt></Tap>
+                <Txt style={{ flex: 1 }}>{fmtDayOf(m.from, today)}{m.to === m.from ? '' : ` ile ${fmtDayOf(m.to, today)} arası`}</Txt>
+                <Tap id={`mola-sil-${k}`} onPress={() => removeBreak(m.i)} label={`${fmtDayOf(m.from, today)} molasını sil`} style={{ paddingHorizontal: 12 }}><Txt w={600} c={t.acc}>Sil</Txt></Tap>
               </View>
             ))}
           </Card>

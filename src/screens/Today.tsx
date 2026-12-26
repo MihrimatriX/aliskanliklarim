@@ -1,9 +1,9 @@
 import { memo } from 'react';
 import { Pressable, useWindowDimensions, View } from 'react-native';
-import { goalAt, stepOf, targetOf, type Calc } from '../core/calc';
-import { add, dayOfMonth, DAYS_LONG, DAYS_SHORT, dow, fmtDay, fmtFull, fmtMonth, monthDays, monthOf, shiftMonth } from '../core/date';
+import { goalAt, PART_ORDER, stepFor, targetOf, type Calc } from '../core/calc';
+import { add, dayOfMonth, DAYS_LONG, DAYS_SHORT, dow, fmtDayOf, fmtFull, fmtMonth, monthDays, monthOf, shiftMonth } from '../core/date';
 import { iconOf } from '../core/presets';
-import { rowText } from '../core/text';
+import { greeting, partName, rowText } from '../core/text';
 import type { Day, Habit } from '../core/types';
 import { endBreak, go, mark, openSheet, setCount, setMonth, useStore } from '../store';
 import { Button, Card, DayMark, Head, Icon, IconButton, line, Ring, RowButton, Tap, TIGHT, Txt } from '../ui/base';
@@ -18,7 +18,7 @@ function DoButton({ calc, h, d, width }: { calc: Calc; h: Habit; d: Day; width: 
   const count = calc.countOf(h, d);
   const counting = target > 0 && v < 1;
   const text = `${count}/${target}`;
-  const step = stepOf(target);
+  const step = stepFor(h, d);
   const press = () => {
     if (!target) mark(h, d, v > 0 ? 0 : 2);
     else if (v > 0) openSheet({ kind: 'habit', id: h.id, day: d });
@@ -141,25 +141,29 @@ export function Today() {
   const sel = useStore((s) => s.sel);
   const month = useStore((s) => s.month);
   const { today, habits, data } = calc;
-  const { tik } = data.plan.look;
+  const hour = useStore((s) => s.hour);
+  const { look: { tik, bolum }, me } = data.plan;
   const list = habits.filter((h) => calc.listed(h, sel));
   const isToday = sel === today;
   const yesterday = sel === add(today, -1);
-  const title = isToday ? 'Bugün' : yesterday ? 'Dün' : DAYS_LONG[dow(sel)]!;
+  const title = isToday ? (me?.ad ? `${greeting(hour)} ${me.ad}` : 'Bugün') : yesterday ? 'Dün' : DAYS_LONG[dow(sel)]!;
   const pause = calc.inBreak(sel);
   const [done, total] = calc.dayStat(sel);
   const fit = !tik ? 0 : width < 350 ? 2 : width < 375 ? 3 : width < 600 ? 4 : 6;
   const past = [6, 5, 4, 3, 2, 1].slice(6 - fit).map((i) => add(sel, -i));
   const pill = width < 600 ? 68 : 84;
   const note = calc.noteOf(sel);
+  const long = title.length > 17;
+  const groups = bolum ? PART_ORDER.map((p) => ({ title: partName(data.plan, p), rows: list.filter((h) => h.part === p) })).filter((g) => g.rows.length) : [{ title: '', rows: list }];
   const last = data.plan.mola.filter((m) => sel >= m.from && sel <= m.to).map((m) => m.to).sort().at(-1);
 
   return (
     <>
       <View style={{ flexDirection: 'row', alignItems: 'flex-start', gap: 12 }}>
         <View style={{ flex: 1 }}>
-          <Txt mut>{isToday || yesterday ? fmtFull(sel) : fmtDay(sel)}</Txt>
-          <Txt accessibilityRole="header" size={36} w={700} line={42} style={{ letterSpacing: -0.7 }}>{title}</Txt>
+          <Txt mut>{isToday || yesterday ? fmtFull(sel) : fmtDayOf(sel, today)}</Txt>
+          <Txt accessibilityRole="header" size={long ? 27 : 36} w={700} line={long ? 33 : 42} style={{ letterSpacing: long ? -0.4 : -0.7 }}>{title}</Txt>
+          {isToday && !!me?.soz && <Txt mut style={{ marginTop: 4 }}>{me.soz}</Txt>}
         </View>
         <IconButton name="set" size={24} label="Kişiselleştir ve ayarlar" onPress={() => openSheet({ kind: 'settings' })} id="ayarlar" />
       </View>
@@ -168,7 +172,7 @@ export function Today() {
         <Card style={{ flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 12, paddingLeft: 16, paddingRight: 12 }}>
           <View style={{ flex: 1 }}>
             <Txt w={600}>{isToday ? 'Moladasın' : 'Mola günü'}</Txt>
-            <Txt size={15} mut>{isToday && last ? `Son gün ${fmtDay(last)}. ` : ''}Yapmadıkların oranını düşürmez.</Txt>
+            <Txt size={15} mut>{isToday && last ? `Son gün ${fmtDayOf(last, today)}. ` : ''}Yapmadıkların oranını düşürmez.</Txt>
           </View>
           {isToday && <Button title="Bitir" kind="soft" onPress={endBreak} style={{ minHeight: 44 }} id="mola-bitir" />}
         </Card>
@@ -183,7 +187,12 @@ export function Today() {
             </View>
             <Txt size={14} mut center style={{ width: pill }} maxFontSizeMultiplier={TIGHT}>{isToday ? 'Bugün' : DAYS_SHORT[dow(sel)]}</Txt>
           </View>
-          {list.map((h) => <Row key={h.id} calc={calc} h={h} d={sel} past={past} pill={pill} />)}
+          {groups.map((g, i) => (
+            <View key={g.title}>
+              {!!g.title && <Txt accessibilityRole="header" size={16} w={600} style={{ paddingTop: i ? 20 : 6, paddingBottom: 6 }}>{g.title}</Txt>}
+              {g.rows.map((h) => <Row key={h.id} calc={calc} h={h} d={sel} past={past} pill={pill} />)}
+            </View>
+          ))}
         </View>
       ) : (
         <Card pad><Txt mut>{habits.length ? 'Bu gün için bir şey yok.' : 'Listen boş. İlk alışkanlığını ekle.'}</Txt></Card>

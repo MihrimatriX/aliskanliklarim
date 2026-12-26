@@ -1,24 +1,23 @@
-import { registerWidgetTaskHandler, requestWidgetUpdate, type WidgetTaskHandlerProps } from 'react-native-android-widget';
-import { widgetDay, widgetPress } from '../core/widget';
+import {
+  registerWidgetConfigurationScreen, registerWidgetTaskHandler, requestWidgetUpdate, type WidgetInfo, type WidgetTaskHandlerProps,
+} from 'react-native-android-widget';
+import { widgetPress } from '../core/widget';
 import { getState, mark, setCount, tick } from '../store';
-import { themeOf } from '../ui/palette';
-import { TodayWidget } from './TodayWidget';
+import { both, claim, forget, NAMES, pickOf, type Name } from './draw';
+import { Setup } from './Setup';
 
-const NAME = 'Bugun';
+export { Gallery } from './Gallery';
 
-function draw() {
+const render = (info: WidgetInfo) => {
   const { calc } = getState();
-  const { renk, mod } = calc.data.plan.look;
-  const day = widgetDay(calc);
-  /* Uygulamada açık ya da koyu seçildiyse widget de öyle kalır, yoksa telefona uyar. */
-  const light = <TodayWidget day={day} t={themeOf(renk, mod === 'koyu')} />;
-  const dark = <TodayWidget day={day} t={themeOf(renk, mod !== 'acik')} />;
-  return { light, dark };
-}
+  const name = info.widgetName as Name;
+  return both(name, calc, pickOf(calc, name, info.widgetId), info);
+};
 
 /** Uygulama kapalıyken de çalışır: widget eklenince, yarım saatte bir ve düğmesine dokununca. */
-export async function onWidget({ widgetAction, clickAction, clickActionData, renderWidget }: WidgetTaskHandlerProps) {
-  if (widgetAction === 'WIDGET_DELETED') return;
+export async function onWidget({ widgetInfo, widgetAction, clickAction, clickActionData, renderWidget }: WidgetTaskHandlerProps) {
+  if (widgetAction === 'WIDGET_DELETED') return forget(widgetInfo.widgetId);
+  if (widgetAction === 'WIDGET_ADDED') claim(widgetInfo.widgetName as Name, widgetInfo.widgetId);
   tick();
   if (widgetAction === 'WIDGET_CLICK' && clickAction === 'ISARET') {
     const { calc, today } = getState();
@@ -30,8 +29,13 @@ export async function onWidget({ widgetAction, clickAction, clickActionData, ren
       else mark(h, today, press.set);
     }
   }
-  renderWidget(draw());
+  renderWidget(render(widgetInfo));
 }
 
-export const register = () => registerWidgetTaskHandler(onWidget);
-export const refresh = () => void requestWidgetUpdate({ widgetName: NAME, renderWidget: draw }).catch(() => undefined);
+export const register = () => {
+  registerWidgetTaskHandler(onWidget);
+  registerWidgetConfigurationScreen(Setup);
+};
+export const refresh = () => {
+  for (const widgetName of NAMES) void requestWidgetUpdate({ widgetName, renderWidget: render }).catch(() => undefined);
+};

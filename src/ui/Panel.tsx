@@ -13,23 +13,29 @@ type Props = {
   footer?: ReactNode;
   /** Geri tuşunun ve oklu düğmenin gideceği pencere; yoksa kapanır. */
   back?: Sheet;
+  /** Aynı pencerenin içinde bir adım geri; verilirse `back` yalnız oku gösterir. */
+  onBack?: () => void;
   /** Yazılmış ama kaydedilmemiş bir şey varsa boşluğa dokunmak pencereyi kapatmaz. */
   dirty?: boolean;
+  /** Kaydedilmemiş yazıyla çıkılınca çalışır. */
+  onLose?: () => void;
   /** Pencerenin içini kaydırmak için. */
   scroll?: Ref<ScrollViewInstance>;
 };
 
 /** Alttan açılan pencere. Ekran okuyucu için arkadaki ekranı `App` gizler. */
-export function Panel({ title, sub, children, footer, back, dirty, scroll }: Props) {
+export function Panel({ title, sub, children, footer, back, onBack, dirty, onLose, scroll }: Props) {
   const t = useTheme();
   const inset = useSafeAreaInsets();
   const { height } = useWindowDimensions();
   const move = useRef(new Animated.Value(back ? 1 : 0)).current;
-  const leave = () => openSheet(back ?? null);
-  const close = () => {
+  const go = (to: Sheet | null) => {
     Keyboard.dismiss();
-    openSheet(null);
+    openSheet(to);
+    if (dirty) onLose?.();
   };
+  const leave = () => (onBack ? onBack() : go(back ?? null));
+  const close = () => go(null);
 
   useEffect(() => {
     Animated.timing(move, { toValue: 1, duration: 200, easing: Easing.out(Easing.cubic), useNativeDriver: true }).start();

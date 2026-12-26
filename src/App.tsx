@@ -1,13 +1,8 @@
-import { Figtree_400Regular } from '@expo-google-fonts/figtree/400Regular';
-import { Figtree_500Medium } from '@expo-google-fonts/figtree/500Medium';
-import { Figtree_600SemiBold } from '@expo-google-fonts/figtree/600SemiBold';
-import { Figtree_700Bold } from '@expo-google-fonts/figtree/700Bold';
-import { useFonts } from 'expo-font';
 import * as SplashScreen from 'expo-splash-screen';
 import { StatusBar } from 'expo-status-bar';
 import * as SystemUI from 'expo-system-ui';
 import { useEffect, useRef, type ComponentRef, type ReactNode } from 'react';
-import { AppState, BackHandler, ScrollView, View } from 'react-native';
+import { AppState, BackHandler, Linking, ScrollView, View } from 'react-native';
 import { SafeAreaProvider, useSafeAreaInsets } from 'react-native-safe-area-context';
 import { syncNow } from './background';
 import type { IconName } from './core/icons';
@@ -17,8 +12,9 @@ import { Analysis } from './screens/Analysis';
 import { Today } from './screens/Today';
 import { Welcome } from './screens/Welcome';
 import { Sheets } from './sheets';
-import { setView, tick, useStore, type State } from './store';
+import { openLink, setView, tick, useStore, type State } from './store';
 import { Icon, Tap, TIGHT, Txt } from './ui/base';
+import { useAppFonts } from './ui/fonts';
 import { ThemeProvider, useTheme } from './ui/theme';
 import { Toast } from './ui/Toast';
 
@@ -95,6 +91,13 @@ function Shell() {
     return () => { sub.remove(); clearInterval(timer); };
   }, []);
 
+  useEffect(() => {
+    /* Widget'a dokununca o alışkanlığın ayrıntısı açılır. */
+    void Linking.getInitialURL().then((url) => url && openLink(url));
+    const sub = Linking.addEventListener('url', ({ url }) => openLink(url));
+    return () => sub.remove();
+  }, []);
+
   return (
     <View style={{ flex: 1, backgroundColor: t.bg }}>
       <StatusBar style={t.dark || covered ? 'light' : 'dark'} />
@@ -117,8 +120,7 @@ function Shell() {
 }
 
 export function App() {
-  const [ready, error] = useFonts({ Figtree_400Regular, Figtree_500Medium, Figtree_600SemiBold, Figtree_700Bold });
-  const show = ready || !!error;
+  const show = useAppFonts();
   useEffect(() => { if (show) SplashScreen.hide(); }, [show]);
   if (!show) return null;
   return (

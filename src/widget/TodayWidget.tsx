@@ -3,9 +3,8 @@ import { FlexWidget, ListWidget, SvgWidget, TextWidget } from 'react-native-andr
 import { iconXml } from '../core/icons';
 import type { WidgetDay, WidgetRow } from '../core/widget';
 import type { Theme } from '../ui/palette';
+import { REGULAR, STRONG } from './parts';
 
-const REGULAR = 'Figtree_400Regular';
-const STRONG = 'Figtree_600SemiBold';
 
 function Pill({ row, t }: { row: WidgetRow; t: Theme }) {
   const full = row.state === 2;

@@ -4,20 +4,27 @@ import { createCalc, type Calc } from './core/calc';
 import { appToday, monthOf } from './core/date';
 import { demoData } from './core/demo';
 import { emptyPlan } from './core/presets';
-import { eraseData, loadData, saveData } from './core/save';
-import type { Data, Day, Habit, Look, Range } from './core/types';
+import { BACKUP_DAY, eraseData, loadData, saveData } from './core/save';
+import type { Data, Day, Habit, Look, Me, Range } from './core/types';
 import { storage } from './platform/storage';
 
 export type Toast = { id: number; text: string; undo?: () => void };
 export type Sheet =
   | { kind: 'habit'; id: string; day: Day }
-  | { kind: 'edit'; id?: string }
-  | { kind: 'break' | 'note' | 'settings' | 'order' | 'cards' | 'filter' | 'restore' | 'erase' };
+  /** `draft`: kaydedilmeden kapatılan ve geri istenen yazılar. */
+  | { kind: 'edit'; id?: string; draft?: A.Draft }
+  | { kind: 'note'; draft?: string }
+  | { kind: 'me'; draft?: Me }
+  | { kind: 'break' | 'settings' | 'data' | 'widgets' | 'order' | 'cards' | 'filter' | 'restore' | 'erase' };
 
 export type State = {
   data: Data;
   calc: Calc;
   today: Day;
+  /** Selam günün saatine göre değişir. */
+  hour: number;
+  /** Son yedeğin alındığı gün; hiç alınmadıysa boş. */
+  backedUp: Day;
   /** Listede açık olan gün ve takvimdeki ay. */
   sel: Day;
   month: string;
@@ -36,7 +43,7 @@ const first = appToday(loaded.data.plan.dayEnd);
 let state: State = {
   data: loaded.data,
   calc: createCalc(loaded.data, first),
-  today: first, sel: first, month: monthOf(first),
+  today: first, hour: new Date().getHours(), backedUp: storage.get(BACKUP_DAY) ?? '', sel: first, month: monthOf(first),
   view: 'bugun', range: 30, only: '', demo: null, sheet: null, toast: null,
 };
 
@@ -95,6 +102,8 @@ function commitPlan(next: Data, text: string, extra: Partial<State> = {}, fix?: 
 
 /** Gün değiştiyse ekranı yeni güne taşır. */
 export function tick() {
+  const hour = new Date().getHours();
+  if (hour !== state.hour) set({ hour });
   const today = appToday(state.data.plan.dayEnd);
   if (today === state.today) return;
   const follow = state.sel === state.today || state.sel > today;
@@ -112,6 +121,17 @@ export const setView = (view: State['view']) => set({ view, demo: null });
 export const setRange = (range: Range) => set({ range });
 export const setOnly = (only: string) => set({ only, sheet: null });
 export const openSheet = (sheet: Sheet | null) => set(sheet ? { sheet, toast: null } : { sheet });
+/** Widget'tan gelen `aliskanliklarim://a/<id>` adresi; tanımadığını yok sayar. */
+export function openLink(url: string) {
+  const id = /^aliskanliklarim:\/\/a\/([\w-]+)$/.exec(url)?.[1];
+  if (!id) return;
+  tick();
+  if (!state.calc.habits.some((h) => h.id === id)) return;
+  setView('bugun');
+  openSheet({ kind: 'habit', id, day: state.today });
+}
+/** Kaydedilmemiş yazıyla çıkılınca söyler; "Geri al" pencereyi yazılanlarla yeniden açar. */
+export const lost = (sheet: Sheet) => say('Yazdıkların kaydedilmedi', () => set({ sheet, toast: null }));
 export const showDemo = (on: boolean) =>
   set({ demo: on ? createCalc(demoData(state.today), state.today) : null, only: '', range: on ? 90 : state.range });
 
@@ -132,8 +152,9 @@ export function saveHabit(q: A.Draft) {
 export const deleteHabit = (h: Habit) =>
   commitPlan(A.removeHabit(state.data, h.id), `${h.name} silindi`, { sheet: null, only: state.only === h.id ? '' : state.only });
 export const moveHabit = (id: string, by: -1 | 1) => commit(A.moveHabit(state.data, state.calc.habits, id, by));
-export const start = (habits: Habit[]) => {
-  commit(A.withPlan(state.data, { habits }));
+export const start = (habits: Habit[], ad: string) => {
+  const next = A.withPlan(state.data, { habits });
+  commit(ad.trim() ? A.setMe(next, { ...next.plan.me, ad }) : next);
   go(state.today);
 };
 
@@ -141,6 +162,20 @@ export const addBreak = (from: Day, to: Day) => commitPlan(A.addBreak(state.data
 export const removeBreak = (i: number) => commitPlan(A.removeBreak(state.data, i), 'Mola silindi', { sheet: null });
 export const endBreak = () => commitPlan(A.endBreak(state.data, state.today), 'Mola bitti');
 
+export const saveMe = (me: Me) => {
+  commit(A.setMe(state.data, me), { sheet: { kind: 'settings' } });
+  say('Kaydedildi');
+};
+/** Yedek dosyaya yazıldı ya da kopyalandı. */
+export function noteBackup(text: string) {
+  try {
+    storage.set(BACKUP_DAY, state.today);
+    set({ backedUp: state.today });
+  } catch {
+    /* yalnız bir hatırlatma notu; yedeğin kendisi alındı */
+  }
+  say(text);
+}
 export const setLook = (patch: Partial<Look>) => commit(A.setLook(state.data, patch));
 export function setDayEnd(dayEnd: number) {
   commit(A.withPlan(state.data, { dayEnd }));
@@ -168,6 +203,7 @@ export function eraseAll() {
     return say('Silinemedi, yeniden dene');
   }
   replace(empty);
+  set({ backedUp: '' });
   say('Kayıtların silindi');
 }
 /** Eski kayıttan gelen, takibi bırakılmış alışkanlığı listeye geri alır. */
