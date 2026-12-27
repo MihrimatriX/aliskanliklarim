@@ -1,7 +1,7 @@
 import * as SplashScreen from 'expo-splash-screen';
 import { StatusBar } from 'expo-status-bar';
 import * as SystemUI from 'expo-system-ui';
-import { useEffect, useRef, type ComponentRef, type ReactNode } from 'react';
+import { useEffect, useRef, useState, type ComponentRef, type ReactNode } from 'react';
 import { AppState, BackHandler, Linking, ScrollView, View } from 'react-native';
 import { SafeAreaProvider, useSafeAreaInsets } from 'react-native-safe-area-context';
 import { syncNow } from './background';
@@ -13,8 +13,8 @@ import { Today } from './screens/Today';
 import { Welcome } from './screens/Welcome';
 import { Sheets } from './sheets';
 import { openLink, setView, tick, useStore, type State } from './store';
-import { Icon, Tap, TIGHT, Txt } from './ui/base';
 import { useAppFonts } from './ui/fonts';
+import { NavBar, navSpace } from './ui/NavBar';
 import { ThemeProvider, useTheme } from './ui/theme';
 import { Toast } from './ui/Toast';
 
@@ -28,7 +28,7 @@ const TABS: { view: State['view']; title: string; icon: IconName }[] = [
 function Page({ children, topOn }: { children: ReactNode; topOn: string }) {
   const inset = useSafeAreaInsets();
   const scroll = useRef<ComponentRef<typeof ScrollView>>(null);
-  /* Takvimden başka bir gün seçilince o günün listesi görünsün. */
+  /* Takvimden başka bir gün seçilince o günün listesi, açık sekmeye yeniden dokununca sayfanın başı görünsün. */
   const last = useRef(topOn);
   useEffect(() => {
     if (last.current === topOn) return;
@@ -36,27 +36,9 @@ function Page({ children, topOn }: { children: ReactNode; topOn: string }) {
     scroll.current?.scrollTo({ y: 0, animated: true });
   }, [topOn]);
   return (
-    <ScrollView ref={scroll} contentContainerStyle={{ width: '100%', maxWidth: 620, alignSelf: 'center', padding: 16, paddingTop: inset.top + 20, paddingBottom: 32, gap: 16 }}>
+    <ScrollView ref={scroll} contentContainerStyle={{ width: '100%', maxWidth: 620, alignSelf: 'center', padding: 16, paddingTop: inset.top + 20, paddingBottom: navSpace(inset.bottom) + 24, gap: 16 }}>
       {children}
     </ScrollView>
-  );
-}
-
-function Tabs({ view }: { view: State['view'] }) {
-  const t = useTheme();
-  const inset = useSafeAreaInsets();
-  return (
-    <View accessibilityRole="tablist" style={{ flexDirection: 'row', justifyContent: 'center', borderTopWidth: 1, borderTopColor: t.line, backgroundColor: t.bg, paddingBottom: inset.bottom }}>
-      {TABS.map((x) => {
-        const on = x.view === view;
-        return (
-          <Tap key={x.view} id={`sekme-${x.view}`} role="tab" state={{ selected: on }} label={x.title} onPress={() => setView(x.view)} style={{ flex: 1, maxWidth: 310, minHeight: 60, alignItems: 'center', gap: 2 }}>
-            <Icon name={x.icon} size={24} color={on ? t.acc : t.mut} />
-            <Txt size={14} line={18} w={on ? 600 : 500} c={on ? t.acc : t.mut} maxFontSizeMultiplier={TIGHT}>{x.title}</Txt>
-          </Tap>
-        );
-      })}
-    </View>
   );
 }
 
@@ -66,6 +48,7 @@ function Shell() {
   const view = useStore((s) => s.view);
   const sel = useStore((s) => s.sel);
   const empty = useStore((s) => !s.data.plan.habits.length && !s.demo);
+  const [again, setAgain] = useState(0);
   const covered = useStore((s) => !!s.sheet);
 
   useEffect(() => void SystemUI.setBackgroundColorAsync(t.bg).catch(() => undefined), [t.bg]);
@@ -105,9 +88,9 @@ function Shell() {
         {empty ? <Welcome /> : (
           <>
             {view === 'bugun'
-              ? <Page key="bugun" topOn={sel}><Today /></Page>
-              : <Page key="analiz" topOn=""><Analysis /></Page>}
-            <Tabs view={view} />
+              ? <Page key="bugun" topOn={`${sel} ${again}`}><Today /></Page>
+              : <Page key="analiz" topOn={`${again}`}><Analysis /></Page>}
+            <NavBar items={TABS} value={view} onChange={setView} onAgain={() => setAgain((n) => n + 1)} />
           </>
         )}
         {/* Kaydırılan yazılar saatin altına girmesin. */}
