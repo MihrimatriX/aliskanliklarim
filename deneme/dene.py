@@ -38,8 +38,8 @@ def scroll(d=.33): sh(f'input swipe {W//2} {int(H*.72)} {W//2} {int(H*(.72-d))} 
 def seen(k,n=14,low=.86):
     son=None
     for _ in range(n):
-        e=find(k)
-        if e and box(e)[3]-box(e)[1]>8*D and (mid(e)[1]<H*low or box(e)==son): return e
+        l=nodes(); e=next((x for x in l if match(k)(x)),None); alt=next((box(x)[1]-8*D for x in l if match('sekme-bugun')(x)),H) # yüzen çubuğun arkasında kalan görünmüş sayılmaz
+        if e and box(e)[3]-box(e)[1]>8*D and (mid(e)[1]<min(H*low,alt) or box(e)==son): return e
         son=box(e) if e else None; scroll()
     raise Exception(f'kaydırınca da yok: {k if isinstance(k,str) else "desen"}')
 def st(k,w=1.2,low=.86): e=seen(k,low=low); at(*mid(e),w); return e

@@ -3,6 +3,7 @@ import { Keyboard, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { hideToast, useStore } from '../store';
 import { Tap, Txt } from './base';
+import { navSpace } from './NavBar';
 import { useTheme } from './theme';
 
 export function Toast() {
@@ -19,7 +20,7 @@ export function Toast() {
   return (
     <View
       pointerEvents="box-none"
-      style={[{ position: 'absolute', left: 16, right: 16, alignItems: 'center' }, { bottom: inset.bottom + 80 }, over && Keyboard.isVisible() && { bottom: undefined, top: inset.top + 32 }]}
+      style={[{ position: 'absolute', left: 16, right: 16, alignItems: 'center' }, { bottom: navSpace(inset.bottom) + 12 }, over && Keyboard.isVisible() && { bottom: undefined, top: inset.top + 32 }]}
     >
       <View
         pointerEvents={toast.undo ? 'auto' : 'none'}
