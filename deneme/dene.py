@@ -224,7 +224,7 @@ def listeden(ad):
         for i in range(1,21): T+=60; ev+=[f'DispatchPointer(0,{T},2,{X+(W//2-X)*i/20:.0f},{Y+(int(H*.4)-Y)*i/20:.0f},1,1,0,1,1,0,0)','UserWait(60)']
         ev+=['UserWait(1200)',f'DispatchPointer(0,{T+1200},1,{W//2},{int(H*.4)},1,1,0,1,1,0,0)']
         open('cikti/surukle.txt','w',newline='\n').write('type= raw events\ncount= 1\nspeed= 1.0\nstart data >>\n'+'\n'.join(ev)+'\n'); adb('push','cikti/surukle.txt','/data/local/tmp/surukle.txt'); print('   ',sh('monkey -f /data/local/tmp/surukle.txt 1 2>&1')[-200:].replace('\n',' / ')); time.sleep(4)
-    else: sh(f'input draganddrop {x} {y+int(70*D) if API<31 else y} {W//2} {int(H*.4)} 3000',t=30); time.sleep(4)
+    else: sh(f'input draganddrop {x} {y+int((70 if API<31 else -60)*D)} {W//2} {int(H*.4)} 3000',t=30); time.sleep(4)
 @step('w-baslatici')
 def _(): listeden('Bugün$'); home(); time.sleep(4); shot('widget-baslaticidan'); assert find(has(': (Yap|yapıldı|\\d+/\\d+)$')),'widget ana ekranda yok'
 @step('w-ayarli')
