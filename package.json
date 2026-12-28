@@ -1,7 +1,27 @@
 {
   "name": "aliskanliklarim",
-  "version": "1.1.0",
+  "version": "1.1.1",
+  "description": "Alışkanlık kazanma ve takip uygulaması. Hesap yok, internet izni yok, kayıtlar yalnız telefonda.",
+  "homepage": "https://mihrimatrix.github.io/aliskanliklarim/",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/MihrimatriX/aliskanliklarim.git"
+  },
+  "license": "MIT",
+  "private": true,
   "main": "index.ts",
+  "scripts": {
+    "start": "expo start",
+    "android": "expo start --android",
+    "ios": "expo start --ios",
+    "web": "expo start --web",
+    "test": "tsx --test test/*.test.ts",
+    "check": "tsc --noEmit",
+    "sayfa": "node araclar/sayfa.mjs",
+    "surum": "npm version --no-git-tag-version",
+    "version": "node araclar/surum.mjs",
+    "postinstall": "patch-package"
+  },
   "dependencies": {
     "@expo-google-fonts/figtree": "^0.4.1",
     "@expo/metro-runtime": "~58.0.19",
@@ -30,15 +50,12 @@
     "tsx": "^4.23.16",
     "typescript": "~6.0.3"
   },
-  "scripts": {
-    "start": "expo start",
-    "android": "expo start --android",
-    "ios": "expo start --ios",
-    "web": "expo start --web",
-    "test": "tsx --test test/*.test.ts",
-    "check": "tsc --noEmit",
-    "postinstall": "patch-package"
-  },
-  "private": true,
-  "license": "UNLICENSED"
+  "overrides": {
+    "react-native-svg": {
+      "css-select": "^7.0.0"
+    },
+    "@expo/fingerprint": {
+      "minimatch": "^11.0.28"
+    }
+  }
 }

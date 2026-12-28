@@ -1,13 +1,37 @@
 # Alışkanlıklarım
 
-Alışkanlık kazanma ve takip uygulaması. React Native (Expo SDK 58) ve TypeScript ile yazıldı. İnternet izni bile istemez: hesap ve sunucu yoktur, bütün kayıt yalnız telefonda durur.
+Android için alışkanlık kazanma ve takip uygulaması. İnternet izni bile istemez: hesap ve sunucu yoktur, bütün kayıt yalnız telefonda durur. React Native (Expo SDK 58) ve TypeScript ile yazıldı.
 
-## Hemen dene (Expo Go)
+**[Tanıtım sayfası](https://mihrimatrix.github.io/aliskanliklarim/)** · **[Son sürümü indir](https://github.com/MihrimatriX/aliskanliklarim/releases/latest)** · **[Tarayıcıda dene](https://mihrimatrix.github.io/aliskanliklarim/dene/)**
+
+<p>
+  <img src="docs/img/bugun-yesil-acik.webp" width="24%" alt="Bugün ekranı">
+  <img src="docs/img/takvim-yesil-acik.webp" width="24%" alt="Ay takvimi">
+  <img src="docs/img/analiz-yesil-acik.webp" width="24%" alt="Analiz ekranı">
+  <img src="docs/img/bugun-mor-koyu.webp" width="24%" alt="Koyu görünüm, mor renk">
+</p>
+
+- Belirli günler, haftada birkaç kez ya da günde 8 bardak gibi sayılı hedefler
+- Tam saatinde hatırlatma, oranını düşürmeyen mola, kendi seçtiğin gün sonu
+- 30 gün, 3 ay ve 1 yıllık analiz
+- İşaretlenebilen altı ana ekran widget'ı
+- Altı renk, açık ve koyu görünüm, tek dosyaya yedek
+
+## Bilgisayarında dene
 
 Node.js 22.13 ya da üstü gerekir.
 
 ```sh
 npm install
+npm run web      # uygulama tarayıcıda, http://localhost:8081
+npm run sayfa    # tanıtım sayfası ve içindeki deneme, http://localhost:8090
+```
+
+Tarayıcıda hatırlatma ve widget çalışmaz. Onlar için Android Studio'nun sanal telefonunu (Android 11 ya da üstü) açıp APK'yı penceresine sürükle.
+
+## Telefonda hemen dene (Expo Go)
+
+```sh
 npx expo start
 ```
 
@@ -23,7 +47,7 @@ Telefona Google Play'den Expo Go'yu kur, terminalde çıkan QR kodunu okut. Tele
 | Kendi bilgisayarın | Hesap gerekmez, en hızlı deneme döngüsü | Android Studio ve JDK 17 gerekir |
 | EAS Build | Mağaza sürümü için de hazır | Expo hesabı gerekir |
 
-**GitHub Actions:** projeyi bir depoya koy. `.github/workflows/apk.yml` her gönderimde APK'yı derler, dosya çalışmanın sayfasında **Artifacts** altında çıkar.
+**GitHub Actions:** `.github/workflows/apk.yml` main'e her gönderimde APK'yı derler, dosya çalışmanın sayfasında **Artifacts** altında çıkar. Başka bir dalın APK'sı için Actions sekmesinde **APK ve sürüm** işini o dalı seçerek elle çalıştır.
 
 **Kendi bilgisayarın:**
 
@@ -41,6 +65,16 @@ npx eas-cli build --platform android --profile telefon
 
 İlk iki yolda APK, Expo şablonunun herkese açık deneme anahtarıyla imzalanır. Kendi telefonun için yeterlidir, Google Play'e bununla yüklenmez. Farklı yollarla üretilen APK'ların imzası farklı olabilir. Android böyle bir APK'yı eskisinin üstüne kurmaz, önce eskisini sildirir; silmeden önce uygulamada **Kayıtların ve yedek** bölümünden dosyaya yedek al.
 
+## Sürüm çıkarma
+
+```sh
+npm run surum -- patch   # ya da minor, major, 1.4.0
+```
+
+Bu komut `package.json`, `package-lock.json` ve `app.json` içindeki sürümü birlikte artırır, Android'in `versionCode` sayısını da bir ilerletir. Değişiklik main'e girince GitHub testleri çalıştırır, APK'yı derler, `v1.2.3` etiketini açar ve APK'yı değişiklik listesiyle birlikte **Releases** altında yayınlar. Sürüm artmadıysa yalnız APK derlenir, yeni sürüm çıkmaz.
+
+Tanıtım sayfası da main'e girince `.github/workflows/pages.yml` ile kendiliğinden yenilenir.
+
 ## Yapı
 
 | Klasör | İçinde ne var |
@@ -52,17 +86,20 @@ npx eas-cli build --platform android --profile telefon
 | `src/widget` | Android ana ekran widget'ları: çizimleri, uygulamadaki galerisi ve seçim ekranı |
 | `modules/dosya` | Yedeği kişinin seçtiği yere yazan küçük Kotlin parçası. `expo-intent-launcher` 58.0.3 seçilen dosyanın adresini bozuk döndürdüğü için yazıldı |
 | `patches` | Widget kütüphanesine küçük düzeltme: telefon widget'ın boyutunu birkaç nokta farklı bildirdiğinde ilk dokunuş boşa gitmesin. `npm install` kendisi uygular |
+| `docs` | Tanıtım sayfası ve gizlilik metni |
+| `araclar` | Sürüm artırma ve tanıtım sayfasını derleme betikleri |
 | `test` | Kayıt, hesap, gün sınırı ve hatırlatma testleri |
 
 ```sh
 npm test        # testler
 npm run check   # tip denetimi
-npx expo start --web   # tarayıcıda bak
 ```
+
+`package.json` içindeki `overrides`, Expo ve `react-native-svg` paketlerinin getirdiği, güvenlik açığı bulunan eski `css-select` ve `minimatch` sürümlerini yenisiyle değiştirir. Bu paketler kendi sürümlerini yükseltince kaldırılabilir. Expo paketlerini `npx expo install --fix` ile güncelle; React Native, React ve TypeScript sürümünü Expo SDK belirler.
 
 ## Bilmende fayda var
 
-- Uygulama internete çıkamaz: `app.json` içindeki `blockedPermissions`, kütüphanelerin istediği internet iznini kurulum dosyasından çıkarır. `allowBackup: false` olduğu için Android de kaydı Google hesabına yedeklemez. Android 12 ve sonrasında yeni telefona kabloyla ya da doğrudan aktarım yapılırsa kayıt birlikte geçebilir; bu, iki telefon arasında olur.
+- Uygulama internete çıkamaz: `app.json` içindeki `blockedPermissions`, kütüphanelerin istediği internet iznini kurulum dosyasından çıkarır. Aynı liste, kullanılmayan simge rozeti ve Play yükleme kaynağı izinlerini de çıkarır. `allowBackup: false` olduğu için Android de kaydı Google hesabına yedeklemez. Android 12 ve sonrasında yeni telefona kabloyla ya da doğrudan aktarım yapılırsa kayıt birlikte geçebilir; bu, iki telefon arasında olur.
 - Telefon kaybolursa ya da uygulama silinirse kayıt da gider. **Kayıtların ve yedek** bölümü bütün kaydı tek bir JSON dosyasına yazar ve geri yükler. Kayıt biçimi prototip sayfasıyla aynıdır.
 - Geliştirirken kurulan uygulama (debug) kodu bilgisayardan ağ üzerinden alır. `npx expo run:android` ile debug sürüm kuracaksan `blockedPermissions` içindeki `INTERNET` ve `ACCESS_NETWORK_STATE` satırlarını geçici olarak kaldır. Expo Go ve `--variant release` bundan etkilenmez.
 - Gün, gece yarısında değil ayarlardaki saatte biter.
@@ -82,3 +119,7 @@ npx expo start --web   # tarayıcıda bak
 - **İzinler:** kurulum dosyasında internet izni olmadığı ve Android yedeğinin kapalı olduğu.
 
 Gerçek bir telefonda denenmedi. Üreticinin kendi pil tasarrufu (Samsung, Xiaomi gibi), kendi ana ekranı ve günlerce süren kullanım ancak orada görülür. iPhone'da hiç denenmedi, widget'lar yalnız Android içindir.
+
+## Lisans
+
+[MIT](LICENSE). Figtree yazı tipi [SIL Open Font License](docs/yazi/OFL.txt) ile dağıtılır.
