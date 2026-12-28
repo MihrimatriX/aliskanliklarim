@@ -122,16 +122,21 @@ npm run check   # tip denetimi
 
 ## Neler denendi, neler denenmedi
 
-1.2.0, derlenen APK ile gerçek bir Samsung Galaxy S22'de (Android 16) ve Android 13 ile 16 sanal telefonlarında gezildi. Adı ve logosu değişmeden önceki hâli Android 7, 8, 10, 12, 14 ve 16'da, küçük ekranda ve büyük yazıda (1,3 ve 2 kat) denendi. Android 15 ve tablet en son 1.1.0 ile denendi.
+1.2.2'nin kodu, derlenen APK ile gerçek bir Samsung Galaxy S22'de (Android 16) denendi. 1.2.0'dan farkı Analiz ekranındaki iki yazı düzeltmesi; 1.2.0 aynı telefonda ve Android 13 ile 16 sanal telefonlarında gezildi. Adı ve logosu değişmeden önceki hâli Android 7, 8, 10, 12, 14 ve 16'da, küçük ekranda ve büyük yazıda (1,3 ve 2 kat) denendi. Android 15 ve tablet en son 1.1.0 ile denendi.
 
 - **Kayıt:** işaretleme, sayılı hedef, not, mola, gün değişimi, uygulama ve telefon yeniden açılınca kaydın kalması, 1.0.0'ın üstüne kurulunca kaydın, rengin, widget'ın ve hatırlatmaların kalması.
 - **Yedek:** telefona dosya yazma, her şeyi silip o dosyadan geri yükleme, bir yıllık ve üç yıllık (30 alışkanlık) kayıtla yükleme.
 - **Hatırlatma:** saatinde gelmesi, bildirime dokununca açılması, telefon yeniden başlayınca, uygulama güncellenince ve pil tasarrufu açıkken çalışması. Uygulama ayarlardan zorla durdurulursa Android hatırlatmaları siler; uygulama bir kez açılınca hepsi yeniden kurulur.
 - **Widget'lar:** altısının ana ekrana eklenmesi, işaretleme, alışkanlığın ayrıntısına geçiş, gün dönünce yenilenme.
 - **İzinler:** kurulum dosyasında internet izni olmadığı ve Android yedeğinin kapalı olduğu.
-- **Gerçek telefon:** 1.1.0'ın üstüne kurulunca kaydın, 30 hatırlatmanın ve widget'ın uygulama açılmadan kalması, widget'tan işaretleme, bildirimin saatinde gelmesi, zorla durdurup açma, dosyaya yedek, her şeyi silip geri yükleme, Samsung klavyesi açıkken pencereler, açık ve koyu görünüm.
+- **Gerçek telefon:**
+  - 1.1.0'dan başlayarak her sürüm bir öncekinin üstüne kurulunca kaydın, hatırlatmaların ve widget'ın uygulama açılmadan kalması.
+  - Bildirimin saatinde gelmesi ve dokununca uygulamayı açması; pil tasarrufu açık ve telefon uykudayken de saatinde gelmesi.
+  - Telefon yeniden başlayınca hatırlatmaların ve widget'ın kalması, hatırlatmanın uygulama açılmadan gelmesi.
+  - Altı widget'ın eklenmesi, widget'tan işaretleme, zorla durdurup açma, mola, dosyaya yedek, her şeyi silip geri yükleme.
+  - Üç yıllık kayıtla (30 alışkanlık) açılış ve kaydırma, 1,3 ve 2 kat yazı, Samsung klavyesi açıkken pencereler, açık ve koyu görünüm.
 
-Gerçek telefon yeniden başlatılmadı ve günlerce izlenmedi; Samsung'un pil tasarrufunun hatırlatmaları geciktirip geciktirmediği ancak kullandıkça görülür. Başka markada denenmedi. iPhone'da hiç denenmedi, widget'lar yalnız Android içindir.
+Gerçek telefon günlerce izlenmedi; Samsung uzun süre açılmayan uygulamaları uyutabilir, bunun hatırlatmaları geciktirip geciktirmediği ancak kullandıkça görülür. Başka markada denenmedi. iPhone'da hiç denenmedi, widget'lar yalnız Android içindir.
 
 ## Lisans
 
