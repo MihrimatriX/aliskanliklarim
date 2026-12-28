@@ -1,6 +1,6 @@
 {
   "name": "aliskanliklarim",
-  "version": "1.1.1",
+  "version": "1.2.0",
   "description": "Alışkanlık kazanma ve takip uygulaması. Hesap yok, internet izni yok, kayıtlar yalnız telefonda.",
   "homepage": "https://mihrimatrix.github.io/aliskanliklarim/",
   "repository": {
@@ -20,6 +20,7 @@
     "sayfa": "node araclar/sayfa.mjs",
     "surum": "npm version --no-git-tag-version",
     "version": "node araclar/surum.mjs",
+    "yayinla": "node araclar/yayinla.mjs",
     "postinstall": "patch-package"
   },
   "dependencies": {

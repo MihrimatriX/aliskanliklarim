@@ -1,6 +1,8 @@
-# Alışkanlıklarım
+<img src="assets/logo.svg" width="88" alt="">
 
-Android için alışkanlık kazanma ve takip uygulaması. İnternet izni bile istemez: hesap ve sunucu yoktur, bütün kayıt yalnız telefonda durur. React Native (Expo SDK 58) ve TypeScript ile yazıldı.
+# Çetele
+
+Android için alışkanlık kazanma ve takip uygulaması. İnternet izni bile istemez: hesap ve sunucu yoktur, bütün kayıt yalnız telefonda durur. Adı çetele tutmaktan gelir: her gün bir çizgi. React Native (Expo SDK 58) ve TypeScript ile yazıldı.
 
 **[Tanıtım sayfası](https://mihrimatrix.github.io/aliskanliklarim/)** · **[Son sürümü indir](https://github.com/MihrimatriX/aliskanliklarim/releases/latest)** · **[Tarayıcıda dene](https://mihrimatrix.github.io/aliskanliklarim/dene/)**
 
@@ -43,7 +45,7 @@ Telefona Google Play'den Expo Go'yu kur, terminalde çıkan QR kodunu okut. Tele
 
 | Yol | Artısı | Eksisi |
 |---|---|---|
-| GitHub Actions | Bilgisayara hiçbir şey kurulmaz | Projenin bir GitHub deposunda durması gerekir |
+| GitHub Actions | Bilgisayara hiçbir şey kurulmaz | Depo özelken ayda 2.000 ücretsiz dakikası var, biterse ay sonuna kadar çalışmaz |
 | Kendi bilgisayarın | Hesap gerekmez, en hızlı deneme döngüsü | Android Studio ve JDK 17 gerekir |
 | EAS Build | Mağaza sürümü için de hazır | Expo hesabı gerekir |
 
@@ -52,10 +54,11 @@ Telefona Google Play'den Expo Go'yu kur, terminalde çıkan QR kodunu okut. Tele
 **Kendi bilgisayarın:**
 
 ```sh
-npx expo run:android --variant release
+npm run yayinla -- --yalniz-derle        # dist/aliskanliklarim.apk dosyasını üretir
+npx expo run:android --variant release   # bağlı telefona ya da açık sanal telefona doğrudan kurar
 ```
 
-Windows'ta projeyi `C:\dev\aliskanlik` gibi kısa bir klasöre koy, yoksa derleme uzun yol hatası verebilir ([ayrıntı](https://docs.expo.dev/troubleshooting/windows-long-paths/)).
+Windows'ta uzun klasör yolları derlemeyi durdurmasın diye `app.config.js` dosya adlarını kısalttırır. Yine de uzun yol hatası çıkarsa projeyi `C:\dev\aliskanlik` gibi kısa bir klasöre koy.
 
 **EAS Build:**
 
@@ -73,6 +76,14 @@ npm run surum -- patch   # ya da minor, major, 1.4.0
 
 Bu komut `package.json`, `package-lock.json` ve `app.json` içindeki sürümü birlikte artırır, Android'in `versionCode` sayısını da bir ilerletir. Değişiklik main'e girince GitHub testleri çalıştırır, APK'yı derler, `v1.2.3` etiketini açar ve APK'yı değişiklik listesiyle birlikte **Releases** altında yayınlar. Sürüm artmadıysa yalnız APK derlenir, yeni sürüm çıkmaz.
 
+GitHub'ın ücretsiz dakikaları bittiyse aynı işi kendi bilgisayarın yapar, main'in son halindeyken:
+
+```sh
+npm run yayinla
+```
+
+Android SDK, JDK 17 ve oturumu açık [GitHub CLI](https://cli.github.com) gerekir. İki yol da aynı anahtarla imzalar, birinin APK'sı öbürünün üstüne kurulur. Sürüm bir yoldan çıktıysa öbürü onu yeniden yayınlamaz.
+
 Tanıtım sayfası da main'e girince `.github/workflows/pages.yml` ile kendiliğinden yenilenir.
 
 ## Yapı
@@ -87,7 +98,7 @@ Tanıtım sayfası da main'e girince `.github/workflows/pages.yml` ile kendiliğ
 | `modules/dosya` | Yedeği kişinin seçtiği yere yazan küçük Kotlin parçası. `expo-intent-launcher` 58.0.3 seçilen dosyanın adresini bozuk döndürdüğü için yazıldı |
 | `patches` | Widget kütüphanesine küçük düzeltme: telefon widget'ın boyutunu birkaç nokta farklı bildirdiğinde ilk dokunuş boşa gitmesin. `npm install` kendisi uygular |
 | `docs` | Tanıtım sayfası ve gizlilik metni |
-| `araclar` | Sürüm artırma ve tanıtım sayfasını derleme betikleri |
+| `araclar` | Sürüm artırma, bilgisayardan yayınlama ve tanıtım sayfasını derleme betikleri |
 | `test` | Kayıt, hesap, gün sınırı ve hatırlatma testleri |
 
 ```sh
@@ -106,19 +117,21 @@ npm run check   # tip denetimi
 - Hatırlatmalar önümüzdeki 30 gün için kurulur ve uygulama ya da widget her çalıştığında yenilenir. Bildirim tam saatinde gelsin diye `USE_EXACT_ALARM` izni kullanılır. Play Store bu izni yalnız alarm ve takvim uygulamalarına veriyor; mağazaya çıkarken `app.json` içinden kaldırılması ve izni kullanıcıdan istemek gerekir.
 - Bazı telefonlar pil tasarrufu için arka plandaki uygulamaları durdurur. Hatırlatma gelmezse uygulamayı pil ayarlarından kısıtlamasız yap.
 - Widget'lar her değişiklikte ve yarım saatte bir yenilenir. Resimleri `assets/widget*.png` içindedir ve yalnız telefonun widget listesinde görünür.
-- `app.json` içindeki `app.aliskanliklarim` paket adı mağazaya çıkınca bir daha değiştirilemez.
+- Uygulamanın adı 1.2.0'a kadar Alışkanlıklarım'dı. Depo, APK dosyası ve `app.json` içindeki `app.aliskanliklarim` paket adı aynı kaldı; paket adı değişseydi yeni sürüm eskisinin üstüne kurulmaz, kayıtlar taşınmazdı.
+- Logonun kaynağı `assets/logo.svg`. `assets` içindeki simge, açılış ve bildirim resimleri aynı çizimden üretildi.
 
 ## Neler denendi, neler denenmedi
 
-1.1.0, derlenen APK ile sanal telefonlarda baştan sona gezildi: Android 7, 8, 10, 12, 13, 14, 15 ve 16; küçük ekran, tablet, büyük yazı (1,3 ve 2 kat), açık ve koyu görünüm.
+1.2.0, derlenen APK ile gerçek bir Samsung Galaxy S22'de (Android 16) ve Android 13 ile 16 sanal telefonlarında gezildi. Adı ve logosu değişmeden önceki hâli Android 7, 8, 10, 12, 14 ve 16'da, küçük ekranda ve büyük yazıda (1,3 ve 2 kat) denendi. Android 15 ve tablet en son 1.1.0 ile denendi.
 
 - **Kayıt:** işaretleme, sayılı hedef, not, mola, gün değişimi, uygulama ve telefon yeniden açılınca kaydın kalması, 1.0.0'ın üstüne kurulunca kaydın, rengin, widget'ın ve hatırlatmaların kalması.
 - **Yedek:** telefona dosya yazma, her şeyi silip o dosyadan geri yükleme, bir yıllık ve üç yıllık (30 alışkanlık) kayıtla yükleme.
 - **Hatırlatma:** saatinde gelmesi, bildirime dokununca açılması, telefon yeniden başlayınca, uygulama güncellenince ve pil tasarrufu açıkken çalışması. Uygulama ayarlardan zorla durdurulursa Android hatırlatmaları siler; uygulama bir kez açılınca hepsi yeniden kurulur.
 - **Widget'lar:** altısının ana ekrana eklenmesi, işaretleme, alışkanlığın ayrıntısına geçiş, gün dönünce yenilenme.
 - **İzinler:** kurulum dosyasında internet izni olmadığı ve Android yedeğinin kapalı olduğu.
+- **Gerçek telefon:** 1.1.0'ın üstüne kurulunca kaydın, 30 hatırlatmanın ve widget'ın uygulama açılmadan kalması, widget'tan işaretleme, bildirimin saatinde gelmesi, zorla durdurup açma, dosyaya yedek, her şeyi silip geri yükleme, Samsung klavyesi açıkken pencereler, açık ve koyu görünüm.
 
-Gerçek bir telefonda denenmedi. Üreticinin kendi pil tasarrufu (Samsung, Xiaomi gibi), kendi ana ekranı ve günlerce süren kullanım ancak orada görülür. iPhone'da hiç denenmedi, widget'lar yalnız Android içindir.
+Gerçek telefon yeniden başlatılmadı ve günlerce izlenmedi; Samsung'un pil tasarrufunun hatırlatmaları geciktirip geciktirmediği ancak kullandıkça görülür. Başka markada denenmedi. iPhone'da hiç denenmedi, widget'lar yalnız Android içindir.
 
 ## Lisans
 

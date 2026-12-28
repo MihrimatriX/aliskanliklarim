@@ -74,5 +74,5 @@ jobs:
         name: Yayınla
         run: |
           sha256sum aliskanliklarim.apk > aliskanliklarim.apk.sha256
-          gh release create "$ETIKET" aliskanliklarim.apk aliskanliklarim.apk.sha256 --target "$GITHUB_SHA" --title "Alışkanlıklarım ${ETIKET#v}" --generate-notes
+          gh release create "$ETIKET" aliskanliklarim.apk aliskanliklarim.apk.sha256 --target "$GITHUB_SHA" --title "Çetele ${ETIKET#v}" --generate-notes
           echo "$ETIKET yayınlandı" >> "$GITHUB_STEP_SUMMARY"

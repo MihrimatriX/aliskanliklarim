@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="18 18 72 72" role="img" aria-label="Çetele">
+  <!-- Solgun çizgiler geçmiş günler, üstlerinden geçen bugün. Bütün simgeler bu çizimden üretildi; 108'lik Android tuvalinin ortası (54, 54). -->
+  <rect x="18" y="18" width="72" height="72" rx="17" fill="#2b7a5e"/>
+  <g fill="none" stroke-width="6.8" stroke-linecap="round">
+    <path d="M35.5 37v34M47.8 37v34M60.2 37v34M72.5 37v34" stroke="#8fc4ae"/>
+    <path d="M27.8 66.3 80.2 41.7" stroke="#fff"/>
+  </g>
+</svg>

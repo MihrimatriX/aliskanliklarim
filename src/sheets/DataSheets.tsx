@@ -12,7 +12,7 @@ import { Panel } from '../ui/Panel';
 async function toFile() {
   const { data, today } = getState();
   try {
-    if (await saveFile(`aliskanliklarim-${today}.json`, writeBackup(data))) noteBackup('Yedek dosyaya kaydedildi');
+    if (await saveFile(`cetele-${today}.json`, writeBackup(data))) noteBackup('Yedek dosyaya kaydedildi');
   } catch {
     say('Dosya kaydedilemedi. Başka bir klasör seçip yeniden dene.');
   }
@@ -69,7 +69,7 @@ export function RestoreSheet({ full }: { full: boolean }) {
         </>
       ) : (
         <View style={{ gap: 8 }}>
-          <Button title="Dosya seç" onPress={() => void read(openFile, 'Bu dosya, uygulamanın yedeği değil. Adı aliskanliklarim ile başlayan dosyayı seç.')} id="dosyadan" />
+          <Button title="Dosya seç" onPress={() => void read(openFile, 'Bu dosya, uygulamanın yedeği değil. Adı cetele ile, eski sürümden kaldıysa aliskanliklarim ile başlayan dosyayı seç.')} id="dosyadan" />
           <Button title="Kopyaladığım metni kullan" kind="soft" onPress={() => void read(() => Clipboard.getStringAsync(), 'Kopyaladığın metin bu uygulamanın yedeği değil. Yedeğin tamamını kopyalayıp yeniden dene.')} id="panodan" />
           {!!error && <Txt accessibilityLiveRegion="polite">{error}</Txt>}
         </View>
