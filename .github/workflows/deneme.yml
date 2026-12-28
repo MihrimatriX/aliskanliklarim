@@ -16,17 +16,17 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 40
     steps:
-      - uses: actions/checkout@v5
+      - uses: actions/checkout@v7
       - id: apk
-        uses: actions/cache@v4
+        uses: actions/cache@v6
         with:
           path: ${{ matrix.ad }}.apk
-          key: ${{ matrix.ad }}-${{ hashFiles('package-lock.json', 'app.json', 'index.ts', 'src/**', 'assets/**', 'modules/**', 'patches/**') }}
+          key: ${{ matrix.ad }}-${{ hashFiles('package-lock.json', 'app.json', 'app.config.js', 'index.ts', 'src/**', 'assets/**', 'modules/**', 'patches/**') }}
       - if: steps.apk.outputs.cache-hit != 'true'
-        uses: actions/setup-node@v5
+        uses: actions/setup-node@v7
         with: { node-version: 24, cache: npm }
       - if: steps.apk.outputs.cache-hit != 'true'
-        uses: actions/setup-java@v5
+        uses: actions/setup-java@v6
         with: { distribution: temurin, java-version: 17 }
       - if: steps.apk.outputs.cache-hit != 'true'
         run: |
@@ -34,7 +34,7 @@ jobs:
           npx expo prebuild --platform android --no-install
           (cd android && ./gradlew :app:assembleRelease --no-daemon -PreactNativeArchitectures=${{ matrix.abi }} ${{ matrix.ek }})
           cp android/app/build/outputs/apk/release/*.apk ${{ matrix.ad }}.apk
-      - uses: actions/upload-artifact@v5
+      - uses: actions/upload-artifact@v7
         with: { name: '${{ matrix.ad }}', path: '${{ matrix.ad }}.apk', retention-days: 3 }
   dene:
     needs: derle
@@ -54,11 +54,11 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 45
     steps:
-      - uses: actions/checkout@v5
-      - uses: actions/cache/restore@v4
+      - uses: actions/checkout@v7
+      - uses: actions/cache/restore@v6
         with:
           path: ${{ matrix.apk }}.apk
-          key: ${{ matrix.apk }}-${{ hashFiles('package-lock.json', 'app.json', 'index.ts', 'src/**', 'assets/**', 'modules/**', 'patches/**') }}
+          key: ${{ matrix.apk }}-${{ hashFiles('package-lock.json', 'app.json', 'app.config.js', 'index.ts', 'src/**', 'assets/**', 'modules/**', 'patches/**') }}
           fail-on-cache-miss: true
       - if: matrix.ad == 'a35'
         run: |
