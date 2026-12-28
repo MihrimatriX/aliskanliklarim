@@ -15,6 +15,7 @@ import { Sheets } from './sheets';
 import { openLink, setView, tick, useStore, type State } from './store';
 import { useAppFonts } from './ui/fonts';
 import { NavBar, navSpace } from './ui/NavBar';
+import { Rescue } from './ui/Rescue';
 import { ThemeProvider, useTheme } from './ui/theme';
 import { Toast } from './ui/Toast';
 
@@ -113,7 +114,7 @@ export function App() {
   if (!show) return null;
   return (
     <SafeAreaProvider>
-      <ThemeProvider><Shell /></ThemeProvider>
+      <ThemeProvider><Rescue><Shell /></Rescue></ThemeProvider>
     </SafeAreaProvider>
   );
 }
