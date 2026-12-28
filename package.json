@@ -20,6 +20,7 @@
     "sayfa": "node araclar/sayfa.mjs",
     "surum": "npm version --no-git-tag-version",
     "version": "node araclar/surum.mjs",
+    "yayinla": "node araclar/yayinla.mjs",
     "postinstall": "patch-package"
   },
   "dependencies": {

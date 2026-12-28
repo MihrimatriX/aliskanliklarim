@@ -43,7 +43,7 @@ Telefona Google Play'den Expo Go'yu kur, terminalde çıkan QR kodunu okut. Tele
 
 | Yol | Artısı | Eksisi |
 |---|---|---|
-| GitHub Actions | Bilgisayara hiçbir şey kurulmaz | Projenin bir GitHub deposunda durması gerekir |
+| GitHub Actions | Bilgisayara hiçbir şey kurulmaz | Depo özelken ayda 2.000 ücretsiz dakikası var, biterse ay sonuna kadar çalışmaz |
 | Kendi bilgisayarın | Hesap gerekmez, en hızlı deneme döngüsü | Android Studio ve JDK 17 gerekir |
 | EAS Build | Mağaza sürümü için de hazır | Expo hesabı gerekir |
 
@@ -52,10 +52,11 @@ Telefona Google Play'den Expo Go'yu kur, terminalde çıkan QR kodunu okut. Tele
 **Kendi bilgisayarın:**
 
 ```sh
-npx expo run:android --variant release
+npm run yayinla -- --yalniz-derle        # dist/aliskanliklarim.apk dosyasını üretir
+npx expo run:android --variant release   # bağlı telefona ya da açık sanal telefona doğrudan kurar
 ```
 
-Windows'ta projeyi `C:\dev\aliskanlik` gibi kısa bir klasöre koy, yoksa derleme uzun yol hatası verebilir ([ayrıntı](https://docs.expo.dev/troubleshooting/windows-long-paths/)).
+Windows'ta uzun klasör yolları derlemeyi durdurmasın diye `app.config.js` dosya adlarını kısalttırır. Yine de uzun yol hatası çıkarsa projeyi `C:\dev\aliskanlik` gibi kısa bir klasöre koy.
 
 **EAS Build:**
 
@@ -73,6 +74,14 @@ npm run surum -- patch   # ya da minor, major, 1.4.0
 
 Bu komut `package.json`, `package-lock.json` ve `app.json` içindeki sürümü birlikte artırır, Android'in `versionCode` sayısını da bir ilerletir. Değişiklik main'e girince GitHub testleri çalıştırır, APK'yı derler, `v1.2.3` etiketini açar ve APK'yı değişiklik listesiyle birlikte **Releases** altında yayınlar. Sürüm artmadıysa yalnız APK derlenir, yeni sürüm çıkmaz.
 
+GitHub'ın ücretsiz dakikaları bittiyse aynı işi kendi bilgisayarın yapar, main'in son halindeyken:
+
+```sh
+npm run yayinla
+```
+
+Android SDK, JDK 17 ve oturumu açık [GitHub CLI](https://cli.github.com) gerekir. İki yol da aynı anahtarla imzalar, birinin APK'sı öbürünün üstüne kurulur. Sürüm bir yoldan çıktıysa öbürü onu yeniden yayınlamaz.
+
 Tanıtım sayfası da main'e girince `.github/workflows/pages.yml` ile kendiliğinden yenilenir.
 
 ## Yapı
@@ -87,7 +96,7 @@ Tanıtım sayfası da main'e girince `.github/workflows/pages.yml` ile kendiliğ
 | `modules/dosya` | Yedeği kişinin seçtiği yere yazan küçük Kotlin parçası. `expo-intent-launcher` 58.0.3 seçilen dosyanın adresini bozuk döndürdüğü için yazıldı |
 | `patches` | Widget kütüphanesine küçük düzeltme: telefon widget'ın boyutunu birkaç nokta farklı bildirdiğinde ilk dokunuş boşa gitmesin. `npm install` kendisi uygular |
 | `docs` | Tanıtım sayfası ve gizlilik metni |
-| `araclar` | Sürüm artırma ve tanıtım sayfasını derleme betikleri |
+| `araclar` | Sürüm artırma, bilgisayardan yayınlama ve tanıtım sayfasını derleme betikleri |
 | `test` | Kayıt, hesap, gün sınırı ve hatırlatma testleri |
 
 ```sh
