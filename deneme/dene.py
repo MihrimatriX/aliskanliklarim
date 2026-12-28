@@ -9,9 +9,9 @@ n=0
 def shot(x):
     global n; n+=1; open(f'cikti/{n:02d}-{x}.png','wb').write(adb('exec-out','screencap','-p',b=True))
 def raw():
-    sh('uiautomator dump /sdcard/u.xml'); return sh('cat /sdcard/u.xml')
+    sh('rm -f /sdcard/u.xml; uiautomator dump /sdcard/u.xml'); return sh('cat /sdcard/u.xml') # okunamazsa önceki ekran sanılmasın
 def nodes():
-    for _ in range(4):
+    for _ in range(8):
         x=raw()
         try: k=ET.fromstring(x[x.index('<?xml'):])
         except Exception: time.sleep(1); continue
@@ -223,10 +223,10 @@ def listeden(ad):
         X,Y=x,y+int(70*D); T=1500; ev=[f'DispatchPointer(0,0,0,{X},{Y},1,1,0,1,1,0,0)','UserWait(1500)']
         for i in range(1,21): T+=60; ev+=[f'DispatchPointer(0,{T},2,{X+(W//2-X)*i/20:.0f},{Y+(int(H*.4)-Y)*i/20:.0f},1,1,0,1,1,0,0)','UserWait(60)']
         ev+=['UserWait(1200)',f'DispatchPointer(0,{T+1200},1,{W//2},{int(H*.4)},1,1,0,1,1,0,0)']
-        open('/tmp/surukle.txt','w').write('type= raw events\ncount= 1\nspeed= 1.0\nstart data >>\n'+'\n'.join(ev)+'\n'); adb('push','/tmp/surukle.txt','/data/local/tmp/surukle.txt'); print('   ',sh('monkey -f /data/local/tmp/surukle.txt 1 2>&1')[-200:].replace('\n',' / ')); time.sleep(4)
+        open('cikti/surukle.txt','w',newline='\n').write('type= raw events\ncount= 1\nspeed= 1.0\nstart data >>\n'+'\n'.join(ev)+'\n'); adb('push','cikti/surukle.txt','/data/local/tmp/surukle.txt'); print('   ',sh('monkey -f /data/local/tmp/surukle.txt 1 2>&1')[-200:].replace('\n',' / ')); time.sleep(4)
     else: sh(f'input draganddrop {x} {y+int(70*D) if API<31 else y} {W//2} {int(H*.4)} 3000',t=30); time.sleep(4)
 @step('w-baslatici')
-def _(): listeden('Bugün'); home(); time.sleep(4); shot('widget-baslaticidan'); assert find(has(': (Yap|yapıldı|\\d+/\\d+)$')),'widget ana ekranda yok'
+def _(): listeden('Bugün$'); home(); time.sleep(4); shot('widget-baslaticidan'); assert find(has(': (Yap|yapıldı|\\d+/\\d+)$')),'widget ana ekranda yok'
 @step('w-ayarli')
 def _():
     listeden('Tek alışkanlık'); time.sleep(3); shot('widget-ayar'); yaz(); tap('widget-sec-1',4); home(); time.sleep(3); shot('widget-tek-baslaticidan')
@@ -309,7 +309,7 @@ def sec_dosya(ad):
     sh(f'am broadcast -a android.intent.action.MEDIA_SCANNER_SCAN_FILE -d file:///sdcard/Download/{f} >/dev/null'); time.sleep(2)
     ac(); tap('ayarlar',2); st('kayitlarin',2); st('yedek',2); st('dosyadan',4); shot(ad+'-sec')
     if not find(has(f[:-5])): tap(has('(?i)^show roots$')); tap(has('^Downloads$'),3)
-    tap(has(f[:-5]),5)
+    tap(has('^'+f[:-5]),5)
 @step('vitrin')
 def _():
     sh('mkdir -p /sdcard/Download'); adb('push','deneme/vitrin.json','/sdcard/Download/aliskanliklarim-vitrin.json'); sec_dosya('vitrin'); tap('yukle',3); shot('v-bugun'); ALL['w-galeri'](); ALL['analiz ve koyu']()
