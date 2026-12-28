@@ -122,15 +122,16 @@ npm run check   # tip denetimi
 
 ## Neler denendi, neler denenmedi
 
-1.1.0, derlenen APK ile sanal telefonlarda baştan sona gezildi: Android 7, 8, 10, 12, 13, 14, 15 ve 16; küçük ekran, tablet, büyük yazı (1,3 ve 2 kat), açık ve koyu görünüm.
+1.2.0, derlenen APK ile gerçek bir Samsung Galaxy S22'de (Android 16) ve Android 13 ile 16 sanal telefonlarında gezildi. Adı ve logosu değişmeden önceki hâli Android 7, 8, 10, 12, 14 ve 16'da, küçük ekranda ve büyük yazıda (1,3 ve 2 kat) denendi. Android 15 ve tablet en son 1.1.0 ile denendi.
 
 - **Kayıt:** işaretleme, sayılı hedef, not, mola, gün değişimi, uygulama ve telefon yeniden açılınca kaydın kalması, 1.0.0'ın üstüne kurulunca kaydın, rengin, widget'ın ve hatırlatmaların kalması.
 - **Yedek:** telefona dosya yazma, her şeyi silip o dosyadan geri yükleme, bir yıllık ve üç yıllık (30 alışkanlık) kayıtla yükleme.
 - **Hatırlatma:** saatinde gelmesi, bildirime dokununca açılması, telefon yeniden başlayınca, uygulama güncellenince ve pil tasarrufu açıkken çalışması. Uygulama ayarlardan zorla durdurulursa Android hatırlatmaları siler; uygulama bir kez açılınca hepsi yeniden kurulur.
 - **Widget'lar:** altısının ana ekrana eklenmesi, işaretleme, alışkanlığın ayrıntısına geçiş, gün dönünce yenilenme.
 - **İzinler:** kurulum dosyasında internet izni olmadığı ve Android yedeğinin kapalı olduğu.
+- **Gerçek telefon:** 1.1.0'ın üstüne kurulunca kaydın, 30 hatırlatmanın ve widget'ın uygulama açılmadan kalması, widget'tan işaretleme, bildirimin saatinde gelmesi, zorla durdurup açma, dosyaya yedek, her şeyi silip geri yükleme, Samsung klavyesi açıkken pencereler, açık ve koyu görünüm.
 
-Gerçek bir telefonda denenmedi. Üreticinin kendi pil tasarrufu (Samsung, Xiaomi gibi), kendi ana ekranı ve günlerce süren kullanım ancak orada görülür. iPhone'da hiç denenmedi, widget'lar yalnız Android içindir.
+Gerçek telefon yeniden başlatılmadı ve günlerce izlenmedi; Samsung'un pil tasarrufunun hatırlatmaları geciktirip geciktirmediği ancak kullandıkça görülür. Başka markada denenmedi. iPhone'da hiç denenmedi, widget'lar yalnız Android içindir.
 
 ## Lisans
 
