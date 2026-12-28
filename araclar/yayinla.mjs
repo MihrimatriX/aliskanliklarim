@@ -50,4 +50,4 @@ mkdirSync('dist', { recursive: true });
 copyFileSync('android/app/build/outputs/apk/release/app-release.apk', apk);
 writeFileSync(`${apk}.sha256`, `${createHash('sha256').update(readFileSync(apk)).digest('hex')}  aliskanliklarim.apk\n`);
 console.log(`\nAPK hazır: ${apk}`);
-if (yayin) calistir(`gh release create ${etiket} ${apk} ${apk}.sha256 --target ${oku('git rev-parse HEAD')} --title "Alışkanlıklarım ${surum}" --generate-notes`);
+if (yayin) calistir(`gh release create ${etiket} ${apk} ${apk}.sha256 --target ${oku('git rev-parse HEAD')} --title "Çetele ${surum}" --generate-notes`);

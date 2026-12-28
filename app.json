@@ -1,9 +1,9 @@
 {
   "expo": {
-    "name": "Alışkanlıklarım",
+    "name": "Çetele",
     "slug": "aliskanliklarim",
     "scheme": "aliskanliklarim",
-    "version": "1.1.1",
+    "version": "1.2.0",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
     "userInterfaceStyle": "automatic",
@@ -14,7 +14,7 @@
     },
     "android": {
       "package": "app.aliskanliklarim",
-      "versionCode": 3,
+      "versionCode": 4,
       "allowBackup": false,
       "softwareKeyboardLayoutMode": "resize",
       "predictiveBackGestureEnabled": false,

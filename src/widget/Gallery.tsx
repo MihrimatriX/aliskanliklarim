@@ -17,7 +17,7 @@ const ABOUT: Record<Name, { title: string; text: string; width: number; height: 
   Ay: { title: 'Ay takvimi', text: 'Bu ay, tek bir alışkanlık ya da hepsi.', width: 300, height: 260 },
   Izgara: { title: 'Haftalar', text: 'Bir alışkanlığın son aylarına tek bakış.', width: 300, height: 156 },
 };
-const HOW = 'Ana ekranında boş bir yere uzun bas, Widget\'lar içinden Alışkanlıklarım\'ı seç.';
+const HOW = 'Ana ekranında boş bir yere uzun bas, Widget\'lar içinden Çetele\'yi seç.';
 
 /** Hazır widget'lar, kişinin kendi kaydıyla. */
 export function Gallery({ calc }: { calc: Calc }) {

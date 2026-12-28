@@ -1,6 +1,8 @@
-# Alışkanlıklarım
+<img src="assets/logo.svg" width="88" alt="">
 
-Android için alışkanlık kazanma ve takip uygulaması. İnternet izni bile istemez: hesap ve sunucu yoktur, bütün kayıt yalnız telefonda durur. React Native (Expo SDK 58) ve TypeScript ile yazıldı.
+# Çetele
+
+Android için alışkanlık kazanma ve takip uygulaması. İnternet izni bile istemez: hesap ve sunucu yoktur, bütün kayıt yalnız telefonda durur. Adı çetele tutmaktan gelir: her gün bir çizgi. React Native (Expo SDK 58) ve TypeScript ile yazıldı.
 
 **[Tanıtım sayfası](https://mihrimatrix.github.io/aliskanliklarim/)** · **[Son sürümü indir](https://github.com/MihrimatriX/aliskanliklarim/releases/latest)** · **[Tarayıcıda dene](https://mihrimatrix.github.io/aliskanliklarim/dene/)**
 
@@ -115,7 +117,8 @@ npm run check   # tip denetimi
 - Hatırlatmalar önümüzdeki 30 gün için kurulur ve uygulama ya da widget her çalıştığında yenilenir. Bildirim tam saatinde gelsin diye `USE_EXACT_ALARM` izni kullanılır. Play Store bu izni yalnız alarm ve takvim uygulamalarına veriyor; mağazaya çıkarken `app.json` içinden kaldırılması ve izni kullanıcıdan istemek gerekir.
 - Bazı telefonlar pil tasarrufu için arka plandaki uygulamaları durdurur. Hatırlatma gelmezse uygulamayı pil ayarlarından kısıtlamasız yap.
 - Widget'lar her değişiklikte ve yarım saatte bir yenilenir. Resimleri `assets/widget*.png` içindedir ve yalnız telefonun widget listesinde görünür.
-- `app.json` içindeki `app.aliskanliklarim` paket adı mağazaya çıkınca bir daha değiştirilemez.
+- Uygulamanın adı 1.2.0'a kadar Alışkanlıklarım'dı. Depo, APK dosyası ve `app.json` içindeki `app.aliskanliklarim` paket adı aynı kaldı; paket adı değişseydi yeni sürüm eskisinin üstüne kurulmaz, kayıtlar taşınmazdı.
+- Logonun kaynağı `assets/logo.svg`. `assets` içindeki simge, açılış ve bildirim resimleri aynı çizimden üretildi.
 
 ## Neler denendi, neler denenmedi
 

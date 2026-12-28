@@ -208,11 +208,11 @@ def listeden(ad):
         time.sleep(3)
     liste()
     for _ in range(8):
-        if find(has('Alışkanlıklarım')): break
+        if find(has('Çetele')): break
         scroll()
-    if not find(has('^'+ad)): tap(has('Alışkanlıklarım'),3)
+    if not find(has('^'+ad)): tap(has('Çetele'),3)
     if API<31 and not find(has('^'+ad)):
-        t=find(has('^Alışkanlıklarım$')); y=mid(t)[1]+int(70*D)
+        t=find(has('^Çetele$')); y=mid(t)[1]+int(70*D)
         for _ in range(8):
             e=find(has('^'+ad))
             if e and box(e)[2]<W*.98: break
@@ -281,7 +281,7 @@ def _():
     ac(); tap('ayarlar',2); st('kayitlarin',2); shot('kayitlar'); tap('dosyaya',4); indir(); shot('dosya-kaydet'); yaz(); tap(has(r'(?i)^save$'),4)
     if find(has(r'(?i)^save$')): tap(has(r'(?i)^save$'),4)
     shot('dosya-kaydedildi'); assert find(has('Son yedek: bugün'))
-    f=sh('ls -la /sdcard/Download /sdcard/Documents 2>/dev/null'); print('   ',f.strip().replace('\n',' / ')); yol=re.search(r'aliskanliklarim-\S+json',f).group(0); t=sh(f'cat /sdcard/Download/{yol}'); j=json.loads(t); print('    dosya',len(t),'bayt',len(j['plan']['habits']),'alışkanlık',j['plan'].get('me')); adb('pull',f'/sdcard/Download/{yol}','cikti/yedek.json')
+    f=sh('ls -la /sdcard/Download /sdcard/Documents 2>/dev/null'); print('   ',f.strip().replace('\n',' / ')); yol=re.search(r'cetele-\S+json',f).group(0); t=sh(f'cat /sdcard/Download/{yol}'); j=json.loads(t); print('    dosya',len(t),'bayt',len(j['plan']['habits']),'alışkanlık',j['plan'].get('me')); adb('pull',f'/sdcard/Download/{yol}','cikti/yedek.json')
     k=len(j['plan']['habits']); st('hepsini-sil',1.5); shot('sil-sor'); tap('sil-onay',3); shot('silindi'); assert find('basla') or find('hazir-0'); st('yedek',2); tap('dosyadan',4); indir(); shot('dosya-sec'); yaz(); tap(has('^'+re.escape(yol[:22])),4); e=find(has('^'+re.escape(yol[:22])))
     if e and API<26:  # Android 7'nin dosya seçicisi 'input tap' olayını parmak saymıyor, gerçek dokunmatik olayı gönder
         x,y=mid(e); print('    dokunmatik',adb('emu','event','mouse',str(x),str(y),'0','1').strip()); time.sleep(.08); adb('emu','event','mouse',str(x),str(y),'0','0'); time.sleep(4); e=find(has('^'+re.escape(yol[:22]))); print('    seçildi' if not e else '    hâlâ seçicide')
