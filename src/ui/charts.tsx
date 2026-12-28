@@ -217,7 +217,8 @@ export function WeekCard({ data }: { data: ReturnType<typeof week7> }) {
       <View style={{ gap: 12 }}>
         <View style={{ flexDirection: 'row', gap }} {...hidden}>
           <View style={{ flex: 1 }} />
-          {data.days.map((d, i) => <Txt key={d} size={14} line={18} center mut={i < 6} w={i < 6 ? 400 : 600} style={{ width: 20 }} maxFontSizeMultiplier={1.1}>{DAYS_SHORT[dow(d)]}</Txt>)}
+          {/* Yazı büyütülünce "Cu" kutunun 20'lik enine sığmaz; harflere iki yandan pay var, sütunlar kaymaz. */}
+          {data.days.map((d, i) => <Txt key={d} size={14} line={18} center mut={i < 6} w={i < 6 ? 400 : 600} style={{ width: 24, marginHorizontal: -2 }} maxFontSizeMultiplier={1.1}>{DAYS_SHORT[dow(d)]}</Txt>)}
         </View>
         {data.rows.map((r) => (
           <View key={r.habit.id} accessible accessibilityLabel={r.label} style={{ flexDirection: 'row', alignItems: 'center', gap }}>
