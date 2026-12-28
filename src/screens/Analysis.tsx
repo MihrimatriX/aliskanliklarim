@@ -91,8 +91,9 @@ function RankingCard({ data, demo }: { data: NonNullable<ReturnType<typeof S.ran
 
 function MatrixCard({ data }: { data: NonNullable<ReturnType<typeof S.matrix>> }) {
   const t = useTheme();
-  // Dar ekranda ad, kutuların üstüne geçer.
-  const stack = useWindowDimensions().width < 350;
+  // Kutuların yanında ada yer kalmayınca sözcükler ortadan bölünür; o zaman ad kutuların üstüne geçer.
+  const { width, fontScale } = useWindowDimensions();
+  const stack = width / Math.min(Math.max(fontScale, 1), TIGHT) < 380;
   const cell: ViewStyle = stack ? { flex: 1 } : { width: 28 };
   const tone = (p: number) => (p < 40 ? t.fill : p < 60 ? t.soft : p < 80 ? t.mid : t.acc);
   return (
