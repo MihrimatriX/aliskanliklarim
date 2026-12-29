@@ -122,15 +122,23 @@ npm run check   # tip denetimi
 
 ## Neler denendi, neler denenmedi
 
-1.2.2'nin kodu, derlenen APK ile gerçek bir Samsung Galaxy S22'de (Android 16) denendi. 1.2.0'dan farkı Analiz ekranındaki iki yazı düzeltmesi; 1.2.0 aynı telefonda ve Android 13 ile 16 sanal telefonlarında gezildi. Adı ve logosu değişmeden önceki hâli Android 7, 8, 10, 12, 14 ve 16'da, küçük ekranda ve büyük yazıda (1,3 ve 2 kat) denendi. Android 15 ve tablet en son 1.1.0 ile denendi.
+1.2.3'ün 1.2.2'den tek farkı, telefonun yazısı büyütülünce başlıkların satır yüksekliği. Sanal telefonlarda ikisi birlikte Android 7'den 16'ya kadar, 9 ve 11 dışında denendi:
+
+| Sürüm | Denendiği yer |
+|---|---|
+| 1.2.3 | Android 8, 10 ve 14; Android 16'da küçük ekran. Android 14'te 1.2.2'nin üstüne kuruldu. |
+| 1.2.2 | Android 7, 12, 13 ve 15, Android 14'te küçük ekran, Android 16 tablet. Ayrıca gerçek bir Samsung Galaxy S22 (Android 16). |
+
+1.2.3 gerçek telefonda henüz denenmedi.
 
 - **Kayıt:** işaretleme, sayılı hedef, not, mola, gün değişimi, uygulama ve telefon yeniden açılınca kaydın kalması, 1.0.0'ın üstüne kurulunca kaydın, rengin, widget'ın ve hatırlatmaların kalması.
 - **Yedek:** telefona dosya yazma, her şeyi silip o dosyadan geri yükleme, bir yıllık ve üç yıllık (30 alışkanlık) kayıtla yükleme.
 - **Hatırlatma:** saatinde gelmesi, bildirime dokununca açılması, telefon yeniden başlayınca, uygulama güncellenince ve pil tasarrufu açıkken çalışması. Uygulama ayarlardan zorla durdurulursa Android hatırlatmaları siler; uygulama bir kez açılınca hepsi yeniden kurulur.
 - **Widget'lar:** altısının ana ekrana eklenmesi, işaretleme, alışkanlığın ayrıntısına geçiş, gün dönünce yenilenme.
 - **İzinler:** kurulum dosyasında internet izni olmadığı ve Android yedeğinin kapalı olduğu.
+- **Büyük yazı:** telefonun yazısı 1,3, 1,5, 1,8 ve 2 kat iken başlıkların kesilmediği. 1,3 ve 2 katta küçük ekranda ana sayfalar, pencereler ve widget'lar gezildi.
 - **Gerçek telefon:**
-  - 1.1.0'dan başlayarak her sürüm bir öncekinin üstüne kurulunca kaydın, hatırlatmaların ve widget'ın uygulama açılmadan kalması.
+  - 1.1.0'dan 1.2.2'ye kadar her sürüm bir öncekinin üstüne kurulunca kaydın, hatırlatmaların ve widget'ın uygulama açılmadan kalması.
   - Bildirimin saatinde gelmesi ve dokununca uygulamayı açması; pil tasarrufu açık ve telefon uykudayken de saatinde gelmesi.
   - Telefon yeniden başlayınca hatırlatmaların ve widget'ın kalması, hatırlatmanın uygulama açılmadan gelmesi.
   - Altı widget'ın eklenmesi, widget'tan işaretleme, zorla durdurup açma, mola, dosyaya yedek, her şeyi silip geri yükleme.
