@@ -131,6 +131,8 @@ npm run check   # tip denetimi
 
 1.2.3 gerçek telefonda henüz denenmedi.
 
+1.2.4'te uygulamanın kodu 1.2.3 ile aynıdır, yalnız tanıtım sayfası yenilendi. Ayrıca telefonda denenmedi.
+
 - **Kayıt:** işaretleme, sayılı hedef, not, mola, gün değişimi, uygulama ve telefon yeniden açılınca kaydın kalması, 1.0.0'ın üstüne kurulunca kaydın, rengin, widget'ın ve hatırlatmaların kalması.
 - **Yedek:** telefona dosya yazma, her şeyi silip o dosyadan geri yükleme, bir yıllık ve üç yıllık (30 alışkanlık) kayıtla yükleme.
 - **Hatırlatma:** saatinde gelmesi, bildirime dokununca açılması, telefon yeniden başlayınca, uygulama güncellenince ve pil tasarrufu açıkken çalışması. Uygulama ayarlardan zorla durdurulursa Android hatırlatmaları siler; uygulama bir kez açılınca hepsi yeniden kurulur.

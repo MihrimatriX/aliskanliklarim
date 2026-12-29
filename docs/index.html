@@ -13,125 +13,68 @@
 <meta property="og:url" content="https://mihrimatrix.github.io/aliskanliklarim/">
 <meta property="og:image" content="https://mihrimatrix.github.io/aliskanliklarim/img/paylasim.png">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
-<meta name="theme-color" content="#141817" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#2b7a5e" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#6cc4a1" media="(prefers-color-scheme: dark)">
 <link rel="icon" href="favicon.png">
 <link rel="preload" href="yazi/Figtree_700Bold.ttf" as="font" type="font/ttf" crossorigin>
 <link rel="stylesheet" href="stil.css">
 </head>
 <body>
-<header class="ust sar">
-  <a class="ad" href="./" aria-label="Çetele"><svg viewBox="22 22 64 64" fill="none" stroke-width="6.8" stroke-linecap="round" aria-hidden="true"><path d="M35.5 37v34M47.8 37v34M60.2 37v34M72.5 37v34" stroke="var(--mid)"/><path d="M27.8 66.3 80.2 41.7" stroke="var(--acc)"/></svg><b>Çetele</b></a>
-  <nav aria-label="Sayfa">
-    <a href="#widgetlar">Widget'lar</a>
-    <a href="#gizlilik">Gizlilik</a>
-    <a href="https://github.com/MihrimatriX/aliskanliklarim">GitHub</a>
-  </nav>
-</header>
-
-<main>
-<section class="giris sar">
-  <div>
-    <h1>İnternete bağlanmayan alışkanlık takibi</h1>
-    <p class="ne">Gününü tek dokunuşla işaretle, saatinde hatırlat, haftalar içinde neyin değiştiğini gör. Hesap ve reklam yok, kayıtların yalnız telefonunda durur.</p>
-    <div class="dugmeler">
-      <a class="dugme" href="https://github.com/MihrimatriX/aliskanliklarim/releases/latest/download/aliskanliklarim.apk">Android için indir</a>
-      <a class="dugme bos" href="dene/">Tarayıcıda dene</a>
-    </div>
-    <p class="kucuk mut">Android 7 ve sonrası, APK yaklaşık 20 MB. Ücretsiz ve açık kaynak.</p>
-    <fieldset class="renkler">
-      <legend>Uygulamanın rengini sen seçersin</legend>
-      <div>
-        <label data-renk="yesil"><input type="radio" name="renk" value="yesil" aria-label="Yeşil" checked><span></span></label>
-        <label data-renk="mavi"><input type="radio" name="renk" value="mavi" aria-label="Mavi"><span></span></label>
-        <label data-renk="mor"><input type="radio" name="renk" value="mor" aria-label="Mor"><span></span></label>
-        <label data-renk="gul"><input type="radio" name="renk" value="gul" aria-label="Gül"><span></span></label>
-        <label data-renk="kiremit"><input type="radio" name="renk" value="kiremit" aria-label="Kiremit"><span></span></label>
-        <label data-renk="siyah"><input type="radio" name="renk" value="siyah" aria-label="Siyah"><span></span></label>
+<div class="on">
+  <svg class="cetele" viewBox="22 22 64 64" fill="none" stroke-width="6.8" stroke-linecap="round" aria-hidden="true"><path d="M35.5 37v34M47.8 37v34M60.2 37v34M72.5 37v34M27.8 66.3 80.2 41.7"/></svg>
+  <header class="ust sar">
+    <a class="ad" href="./"><svg viewBox="22 22 64 64" fill="none" stroke-width="6.8" stroke-linecap="round" aria-hidden="true"><path d="M35.5 37v34M47.8 37v34M60.2 37v34M72.5 37v34" stroke="var(--mid)"/><path d="M27.8 66.3 80.2 41.7" stroke="var(--acc)"/></svg><b>Çetele</b></a>
+    <a href="https://github.com/MihrimatriX/aliskanliklarim">Kaynak kodu</a>
+  </header>
+  <main class="giris sar">
+    <div>
+      <h1>Yaptıysan bir çizik at.</h1>
+      <p class="ne">Çetele, Android için alışkanlık takibi. Tek dokunuşla işaretlersin, saati gelince hatırlatır, ay sonunda ne kadarını tuttuğunu gösterir.</p>
+      <div class="dugmeler">
+        <a class="dugme" href="https://github.com/MihrimatriX/aliskanliklarim/releases/latest/download/aliskanliklarim.apk">Android için indir</a>
+        <a class="dugme bos" href="dene/">Tarayıcıda dene</a>
       </div>
-    </fieldset>
+      <fieldset class="renkler">
+        <legend>Rengini sen seçersin</legend>
+        <div>
+          <label data-renk="yesil"><input type="radio" name="renk" value="yesil" aria-label="Yeşil" checked><span></span></label>
+          <label data-renk="mavi"><input type="radio" name="renk" value="mavi" aria-label="Mavi"><span></span></label>
+          <label data-renk="mor"><input type="radio" name="renk" value="mor" aria-label="Mor"><span></span></label>
+          <label data-renk="gul"><input type="radio" name="renk" value="gul" aria-label="Gül"><span></span></label>
+          <label data-renk="kiremit"><input type="radio" name="renk" value="kiremit" aria-label="Kiremit"><span></span></label>
+          <label data-renk="siyah"><input type="radio" name="renk" value="siyah" aria-label="Siyah"><span></span></label>
+        </div>
+      </fieldset>
+    </div>
+    <div class="telefonlar">
+      <div class="telefon"><picture><source media="(prefers-color-scheme: dark)" srcset="img/bugun-yesil-koyu.webp"><img src="img/bugun-yesil-acik.webp" width="780" height="1688" fetchpriority="high" alt="Bugün ekranı: diş fırçalamak yapıldı, su içmek 8 bardağın 5'inde, yürüyüş, kitap ve erken yatmak bekliyor."></picture></div>
+      <div class="telefon"><picture><source media="(prefers-color-scheme: dark)" srcset="img/analiz-yesil-koyu.webp"><img src="img/analiz-yesil-acik.webp" width="780" height="1688" alt="Analiz ekranı: son 30 günde 129 planın 114'ü yapılmış, yüzde 88."></picture></div>
+    </div>
+  </main>
+</div>
+
+<section class="ev" data-renk="yesil"><div class="sar">
+  <h2>Ana ekrandan da işaretlenir</h2>
+  <p>Altı widget var. Uygulamada seçtiğin rengi alırlar.</p>
+  <div class="widgetlar">
+    <div><img style="--o:660/460" src="img/widget-bugun.webp" width="660" height="460" alt="Bugünün listesi, düğmeleriyle"><img style="--o:660/409" src="img/widget-hafta.webp" width="660" height="409" alt="Bütün alışkanlıkların son 7 günü"><img class="dar" style="--o:330/431" src="img/widget-tek.webp" width="330" height="431" alt="Tek alışkanlık için büyük bir düğme"></div>
+    <div><img class="dar" style="--o:330/431" src="img/widget-halka.webp" width="330" height="431" alt="Bugünün ne kadarının bittiğini gösteren halka"><img style="--o:660/630" src="img/widget-ay.webp" width="660" height="630" alt="Ay takvimi"><img style="--o:660/409" src="img/widget-izgara.webp" width="660" height="409" alt="Bir alışkanlığın son haftaları"></div>
   </div>
-  <div class="telefon"><picture><source media="(prefers-color-scheme: dark)" srcset="img/bugun-yesil-koyu.webp"><img src="img/bugun-yesil-acik.webp" width="780" height="1688" fetchpriority="high" alt="Bugün ekranı: diş fırçalamak yapıldı, su içmek 8 bardağın 5'inde, yürüyüş, kitap ve erken yatmak bekliyor. Her satırda önceki dört günün işaretleri var."></picture></div>
+</div></section>
+
+<section class="son sar">
+  <h2>İnternet izni istemez.</h2>
+  <div>
+    <p>Hesap, reklam ve sunucu yok. Kayıtların yalnız telefonunda durur; yedeği tek bir dosyaya alır, nereye koyacağını sen seçersin. <a href="gizlilik.html">Gizlilik</a></p>
+    <p>Google Play'de yok. APK'yı telefonunda indir, Android sorunca tarayıcına kurma izni ver. Yeni sürüm eskisinin üstüne kurulur, kayıtların kalır.</p>
+    <p class="mut">Android 7 ve sonrası, yaklaşık 20 MB. Tarayıcıdaki denemede hatırlatma ve widget çalışmaz.</p>
+  </div>
 </section>
 
-<section class="bolum"><div class="sar iki">
-  <div>
-    <h2>Gerçek hayata göre işaretle</h2>
-    <ul class="satirlar">
-      <li><span class="kutu dolu" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg></span><div><h3>Tek dokunuş yeter</h3><p>Yanlış dokunduysan bir daha dokun, işaret kalkar.</p></div></li>
-      <li><span class="kutu yari" aria-hidden="true">5/8</span><div><h3>Sayarak ilerle</h3><p>Günde 8 bardak su gibi hedeflerde her dokunuş bir ekler, düğme doldukça dolar.</p></div></li>
-      <li><span class="kutu" aria-hidden="true">Haftada 3</span><div><h3>Gün seçmek zorunda değilsin</h3><p>Haftada kaç kez olduğunu söyle, hangi güne denk geldiği fark etmesin.</p></div></li>
-      <li><span class="kutu biraz" aria-hidden="true">Biraz</span><div><h3>Yarım yapmak da yapmaktır</h3><p>On sayfa yerine iki sayfa okuduysan gün boş görünmez.</p></div></li>
-      <li><span class="kutu mola" aria-hidden="true">Mola</span><div><h3>Tatil ve hastalık seni geri düşürmez</h3><p>Mola verdiğin günlerde yapmadıkların oranına girmez.</p></div></li>
-      <li><span class="kutu" aria-hidden="true">03.00</span><div><h3>Gün, sen yatınca biter</h3><p>Gece yarısından sonra işaretlediğin önceki güne yazılır. Saatini sen seçersin.</p></div></li>
-    </ul>
-  </div>
-  <div class="telefon"><picture><source media="(prefers-color-scheme: dark)" srcset="img/takvim-yesil-koyu.webp"><img src="img/takvim-yesil-acik.webp" width="780" height="1688" loading="lazy" alt="Ay takvimi: her gün, planın ne kadarı yapıldıysa o kadar koyu."></picture></div>
-</div></section>
-
-<section class="bolum"><div class="sar iki ters">
-  <div class="telefon"><picture><source media="(prefers-color-scheme: dark)" srcset="img/analiz-yesil-koyu.webp"><img src="img/analiz-yesil-acik.webp" width="780" height="1688" loading="lazy" alt="Analiz ekranı: son 30 günde 129 planın 114'ü yapılmış, yüzde 88. Altında son yedi günün tablosu."></picture></div>
-  <div>
-    <h2>Kendi düzenini gör</h2>
-    <p class="mut" style="margin-top:16px">Son 30 gün, 3 ay ya da 1 yıl; hepsi birden ya da tek bir alışkanlık.</p>
-    <ul class="sorular">
-      <li><h3>Hangi günler zorlanıyorum?</h3><p>Haftanın günleri yan yana durur, hangi alışkanlığın hangi gün aksadığı bir tabloda görünür.</p></li>
-      <li><h3>Kaçırınca ne kadar çabuk dönüyorum?</h3><p>Bir günü kaçırmak normaldir. Uygulama ertesi gün geri dönüp dönmediğine bakar.</p></li>
-      <li><h3>Hangileri birlikte gidiyor?</h3><p>Yürüdüğün gün erken de yatıyor musun, kayıtlarından çıkarır.</p></li>
-      <li><h3>Günün hangi saatinde yapıyorum?</h3><p>İşaretlediğin saatlerden kendi düzenini gösterir.</p></li>
-    </ul>
-  </div>
-</div></section>
-
-<section class="bolum" id="widgetlar"><div class="sar">
-  <h2>Uygulamayı açmadan işaretle</h2>
-  <p class="mut" style="margin-top:16px">Altı ana ekran widget'ı var. Uygulamada seçtiğin rengi ve açık ya da koyu görünümü kullanırlar.</p>
-  <div class="widgetlar">
-    <figure class="genis"><div><img src="img/widget-bugun.webp" width="660" height="460" loading="lazy" alt=""></div><figcaption><b>Bugün</b>Günün listesi, düğmeleriyle</figcaption></figure>
-    <figure class="genis"><div><img src="img/widget-hafta.webp" width="660" height="409" loading="lazy" alt=""></div><figcaption><b>Son 7 gün</b>Bütün alışkanlıkların haftası</figcaption></figure>
-    <figure class="genis"><div><img src="img/widget-ay.webp" width="660" height="630" loading="lazy" alt=""></div><figcaption><b>Ay takvimi</b>Tek bir alışkanlık ya da hepsi</figcaption></figure>
-    <figure><div><img src="img/widget-tek.webp" width="330" height="431" loading="lazy" alt=""></div><figcaption><b>Tek alışkanlık</b>Büyük bir düğme</figcaption></figure>
-    <figure><div><img src="img/widget-halka.webp" width="330" height="431" loading="lazy" alt=""></div><figcaption><b>Günün halkası</b>Bugünün ne kadarı bitti</figcaption></figure>
-    <figure class="genis"><div><img src="img/widget-izgara.webp" width="660" height="409" loading="lazy" alt=""></div><figcaption><b>Haftalar</b>Bir alışkanlığın son ayları</figcaption></figure>
-  </div>
-</div></section>
-
-<section class="bolum" id="gizlilik"><div class="sar gizli">
-  <div>
-    <h2>Kayıtların telefonunda kalır</h2>
-    <p>Bu bir söz değil, kurulum dosyasının kendisi: uygulama Android'den internet izni istemez, izni olmayan bir uygulama da internete bağlanamaz. Hesap, sunucu, reklam ve kullanım ölçümü yoktur.</p>
-    <p>Yedeğini istediğin zaman tek bir dosyaya alır, nereye koyacağını kendin seçersin. Telefon değişince aynı dosyadan geri yüklersin.</p>
-    <p><a href="gizlilik.html">Gizlilik metni</a></p>
-  </div>
-  <table class="izinler">
-    <caption>Uygulamanın kullandığı izinler</caption>
-    <tr class="yok"><th scope="row">İnternet</th><td>İstemez</td></tr>
-    <tr><th scope="row">Bildirim</th><td>Hatırlatmalar için, ilk hatırlatmayı kurarken sorar</td></tr>
-    <tr><th scope="row">Alarm</th><td>Hatırlatma tam saatinde gelsin diye</td></tr>
-    <tr><th scope="row">Açılışta çalışma</th><td>Telefon yeniden başlayınca hatırlatmalar sürsün diye</td></tr>
-    <tr><th scope="row">Titreşim ve arka plan</th><td>Bildirim ve widget'ların yenilenmesi için</td></tr>
-  </table>
-</div></section>
-
-<section class="bolum" id="kur"><div class="sar">
-  <h2>Kurulum</h2>
-  <ol class="adimlar">
-    <li><h3>APK'yı indir</h3><p>Telefonundan bu sayfayı aç ve <a href="https://github.com/MihrimatriX/aliskanliklarim/releases/latest/download/aliskanliklarim.apk">son sürümü indir</a>.</p></li>
-    <li><h3>Kuruluma izin ver</h3><p>Android, mağaza dışından kurulum için tarayıcına bir kez izin vermeni ister.</p></li>
-    <li><h3>Birkaç alışkanlık seç</h3><p>Hazır olanlardan başla ya da kendininkini yaz. Sonradan hepsi değişir.</p></li>
-  </ol>
-  <div class="notlar">
-    <p>Yeni sürüm eskisinin üstüne kurulur, kayıtların kalır. Yine de önce <b>Kayıtların ve yedek</b> bölümünden yedek almak iyi olur.</p>
-    <p>Google Play'de yok. iPhone sürümü denenmedi, widget'lar yalnız Android içindir. Tarayıcıdaki denemede hatırlatma ve widget çalışmaz, kayıtlar yalnız o tarayıcıda durur.</p>
-  </div>
-</div></section>
-</main>
-
 <footer class="sar alt">
-  <span>Çetele, MIT lisansıyla açık kaynak</span>
   <a href="https://github.com/MihrimatriX/aliskanliklarim/releases">Sürümler</a>
   <a href="https://github.com/MihrimatriX/aliskanliklarim/issues">Sorun bildir</a>
-  <a href="gizlilik.html">Gizlilik</a>
+  <a href="https://github.com/MihrimatriX/aliskanliklarim/blob/main/LICENSE">MIT lisansı</a>
 </footer>
 
 <script>
