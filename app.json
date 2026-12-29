@@ -3,7 +3,7 @@
     "name": "Çetele",
     "slug": "aliskanliklarim",
     "scheme": "aliskanliklarim",
-    "version": "1.2.3",
+    "version": "1.2.4",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
     "userInterfaceStyle": "automatic",
@@ -14,7 +14,7 @@
     },
     "android": {
       "package": "app.aliskanliklarim",
-      "versionCode": 7,
+      "versionCode": 8,
       "allowBackup": false,
       "softwareKeyboardLayoutMode": "resize",
       "predictiveBackGestureEnabled": false,
