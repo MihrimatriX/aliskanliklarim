@@ -1,6 +1,6 @@
 import { memo, type ReactNode } from 'react';
 import {
-  Pressable, StyleSheet, Text, View,
+  PixelRatio, Pressable, StyleSheet, Text, View,
   type AccessibilityRole, type AccessibilityState, type StyleProp, type TextProps, type TextStyle, type ViewStyle,
 } from 'react-native';
 import Svg, { Circle, SvgXml } from 'react-native-svg';
@@ -19,8 +19,11 @@ export const TIGHT = 1.25;
 type TxtProps = TextProps & { size?: number; w?: Weight; c?: Hex; mut?: boolean; line?: number; center?: boolean };
 export function Txt({ size = 17, w = 400, c, mut, line, center, style, ...rest }: TxtProps) {
   const t = useTheme();
+  /* Android 14'ten beri telefonun yazı ayarı büyük yazıyı küçüğünden az büyütür. Satır yüksekliği başlıktan az
+     büyüyünce g, ş ve ç'nin altı kesiliyordu; yazı büyütülmüşse başlığın satırını yazı tipinin kendisi belirler. */
+  const free = size > 18 && rest.maxFontSizeMultiplier === undefined && PixelRatio.getFontScale() > 1;
   const s: TextStyle = {
-    fontFamily: FONT[w], fontSize: size, lineHeight: line ?? Math.round(size * 1.4),
+    fontFamily: FONT[w], fontSize: size, lineHeight: free ? undefined : line ?? Math.round(size * 1.4),
     color: c ?? (mut ? t.mut : t.ink), ...(center ? { textAlign: 'center' } : {}),
   };
   return <Text maxFontSizeMultiplier={1.5} {...rest} style={[s, style]} />;
